@@ -1,0 +1,449 @@
+column,category,tier,note,position,constant,parallel_group,kept_as,status
+Unnamed: 0,identity,,"row index in the original 12,242-eye database",1,False,,,identity
+idEye,identity,,patient number + eye (OD right / OS left),2,False,,,identity
+Ks,cheap,cheap,anterior keratometric K (auto-keratometer),3,False,"Ks, Ks.1, Ks.4",Ks,kept
+Ks.Axis,cheap,cheap,anterior keratometric K (auto-keratometer),4,False,"Ks.Axis, Ks.Axis.1",Ks.Axis,kept
+Kf,cheap,cheap,anterior keratometric K (auto-keratometer),5,False,"Kf, Kf.1, Kf.4",Kf,kept
+Kf.Axis,cheap,cheap,anterior keratometric K (auto-keratometer),6,False,"Kf.Axis, Kf.Axis.1",Kf.Axis,kept
+AvgK,cheap,cheap,anterior keratometric K (auto-keratometer),7,False,"AvgK, AvgK.1",AvgK,kept
+CYL,cheap,cheap,anterior keratometric K (auto-keratometer),8,False,"CYL, CYL.1",CYL,kept
+AA,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",9,False,,,identity
+Ecc.9.0mm.,medium,medium,anterior topography,10,False,"Ecc.9.0mm., Ecc.9.0mm..1, Ecc.9mm.",Ecc.9.0mm.,kept
+ACCP,medium,medium,anterior topography,11,False,"ACCP, ACP.3mm.",ACCP,kept
+Ks.1,cheap,cheap,"anterior real power = same anterior curvature, different refractive index",12,False,"Ks, Ks.1, Ks.4",Ks,dropped: parallel to Ks
+Ks.Axis.1,cheap,cheap,"anterior real power = same anterior curvature, different refractive index",13,False,"Ks.Axis, Ks.Axis.1",Ks.Axis,dropped: parallel to Ks.Axis
+Kf.1,cheap,cheap,"anterior real power = same anterior curvature, different refractive index",14,False,"Kf, Kf.1, Kf.4",Kf,dropped: parallel to Kf
+Kf.Axis.1,cheap,cheap,"anterior real power = same anterior curvature, different refractive index",15,False,"Kf.Axis, Kf.Axis.1",Kf.Axis,dropped: parallel to Kf.Axis
+AvgK.1,cheap,cheap,"anterior real power = same anterior curvature, different refractive index",16,False,"AvgK, AvgK.1",AvgK,dropped: parallel to AvgK
+CYL.1,cheap,cheap,"anterior real power = same anterior curvature, different refractive index",17,False,"CYL, CYL.1",CYL,dropped: parallel to CYL
+AA.1,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",18,False,,,identity
+Ecc.9.0mm..1,medium,medium,"anterior real power = same anterior curvature, different refractive index",19,False,"Ecc.9.0mm., Ecc.9.0mm..1, Ecc.9mm.",Ecc.9.0mm.,dropped: parallel to Ecc.9.0mm.
+Ks.2,expensive,expensive,posterior surface,20,False,,Ks.2,kept
+Ks.Axis.2,expensive,expensive,posterior surface,21,False,,Ks.Axis.2,kept
+Kf.2,expensive,expensive,posterior surface,22,False,,Kf.2,kept
+Kf.Axis.2,expensive,expensive,posterior surface,23,False,,Kf.Axis.2,kept
+AvgK.2,expensive,expensive,posterior surface,24,False,,AvgK.2,kept
+CYL.2,expensive,expensive,posterior surface,25,False,,CYL.2,kept
+AA.2,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",26,False,,,identity
+Ecc.9.0mm..2,expensive,expensive,posterior surface,27,False,"Ecc.9.0mm..2, Ecc.9mm..1",Ecc.9.0mm..2,kept
+Ks.3,expensive,expensive,total corneal power (needs posterior),28,False,,Ks.3,kept
+Ks.Axis.3,expensive,expensive,total corneal power (needs posterior),29,False,,Ks.Axis.3,kept
+Kf.3,expensive,expensive,total corneal power (needs posterior),30,False,,Kf.3,kept
+Kf.Axis.3,expensive,expensive,total corneal power (needs posterior),31,False,,Kf.Axis.3,kept
+AvgK.3,expensive,expensive,total corneal power (needs posterior),32,False,,AvgK.3,kept
+CYL.3,expensive,expensive,total corneal power (needs posterior),33,False,,CYL.3,kept
+AA.3,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",34,False,,,identity
+Apex,cheap,cheap,central (apex) thickness (ultrasonic pachymeter),35,False,"Apex, Apex.3",Apex,kept
+Thinnest,expensive,expensive,thinnest point and its location (pachymetry map),36,False,"Thinnest, Thinnest.1",Thinnest,kept
+LocationX,expensive,expensive,thinnest point and its location (pachymetry map),37,False,,LocationX,kept
+LocationY,expensive,expensive,thinnest point and its location (pachymetry map),38,False,,LocationY,kept
+Spherical,medium,medium,"Fourier analysis, anterior surface",39,False,"Spherical, Spherical.2",Spherical,kept
+Regular,medium,medium,"Fourier analysis, anterior surface",40,False,"Regular, Regular.2",Regular,kept
+Regular.Axis,medium,medium,"Fourier analysis, anterior surface",41,False,"Regular.Axis, Regular.Axis.2",Regular.Axis,kept
+Asymmetry,medium,medium,"Fourier analysis, anterior surface",42,False,"Asymmetry, Asymmetry.2",Asymmetry,kept
+Asymmetry.Axis,medium,medium,"Fourier analysis, anterior surface",43,False,"Asymmetry.Axis, Asymmetry.Axis.2",Asymmetry.Axis,kept
+HigherOrder,medium,medium,"Fourier analysis, anterior surface",44,False,"HigherOrder, HigherOrder.2",HigherOrder,kept
+Spherical.1,medium,medium,"Fourier analysis, anterior surface",45,False,"Spherical.1, Spherical.3, Sph..Keratometric.",Spherical.1,kept
+Regular.1,medium,medium,"Fourier analysis, anterior surface",46,False,"Regular.1, Regular.3, Reg..Keratometric.",Regular.1,kept
+Regular.Axis.1,medium,medium,"Fourier analysis, anterior surface",47,False,"Regular.Axis.1, Regular.Axis.3",Regular.Axis.1,kept
+Asymmetry.1,medium,medium,"Fourier analysis, anterior surface",48,False,"Asymmetry.1, Asymmetry.3, Asy..Keratometric.",Asymmetry.1,kept
+Asymmetry.Axis.1,medium,medium,"Fourier analysis, anterior surface",49,False,"Asymmetry.Axis.1, Asymmetry.Axis.3",Asymmetry.Axis.1,kept
+HigherOrder.1,medium,medium,"Fourier analysis, anterior surface",50,False,"HigherOrder.1, HigherOrder.3, Hio..Keratometric.",HigherOrder.1,kept
+Spherical.2,medium,medium,"Fourier analysis, anterior surface",51,False,"Spherical, Spherical.2",Spherical,dropped: parallel to Spherical
+Regular.2,medium,medium,"Fourier analysis, anterior surface",52,False,"Regular, Regular.2",Regular,dropped: parallel to Regular
+Regular.Axis.2,medium,medium,"Fourier analysis, anterior surface",53,False,"Regular.Axis, Regular.Axis.2",Regular.Axis,dropped: parallel to Regular.Axis
+Asymmetry.2,medium,medium,"Fourier analysis, anterior surface",54,False,"Asymmetry, Asymmetry.2",Asymmetry,dropped: parallel to Asymmetry
+Asymmetry.Axis.2,medium,medium,"Fourier analysis, anterior surface",55,False,"Asymmetry.Axis, Asymmetry.Axis.2",Asymmetry.Axis,dropped: parallel to Asymmetry.Axis
+HigherOrder.2,medium,medium,"Fourier analysis, anterior surface",56,False,"HigherOrder, HigherOrder.2",HigherOrder,dropped: parallel to HigherOrder
+Spherical.3,medium,medium,"Fourier analysis, anterior surface",57,False,"Spherical.1, Spherical.3, Sph..Keratometric.",Spherical.1,dropped: parallel to Spherical.1
+Regular.3,medium,medium,"Fourier analysis, anterior surface",58,False,"Regular.1, Regular.3, Reg..Keratometric.",Regular.1,dropped: parallel to Regular.1
+Regular.Axis.3,medium,medium,"Fourier analysis, anterior surface",59,False,"Regular.Axis.1, Regular.Axis.3",Regular.Axis.1,dropped: parallel to Regular.Axis.1
+Asymmetry.3,medium,medium,"Fourier analysis, anterior surface",60,False,"Asymmetry.1, Asymmetry.3, Asy..Keratometric.",Asymmetry.1,dropped: parallel to Asymmetry.1
+Asymmetry.Axis.3,medium,medium,"Fourier analysis, anterior surface",61,False,"Asymmetry.Axis.1, Asymmetry.Axis.3",Asymmetry.Axis.1,dropped: parallel to Asymmetry.Axis.1
+HigherOrder.3,medium,medium,"Fourier analysis, anterior surface",62,False,"HigherOrder.1, HigherOrder.3, Hio..Keratometric.",HigherOrder.1,dropped: parallel to HigherOrder.1
+Spherical.4,expensive,expensive,"Fourier analysis, posterior surface",63,False,"Spherical.4, ACP.3mm..1",Spherical.4,kept
+Regular.4,expensive,expensive,"Fourier analysis, posterior surface",64,False,,Regular.4,kept
+Regular.Axis.4,expensive,expensive,"Fourier analysis, posterior surface",65,False,,Regular.Axis.4,kept
+Asymmetry.4,expensive,expensive,"Fourier analysis, posterior surface",66,False,,Asymmetry.4,kept
+Asymmetry.Axis.4,expensive,expensive,"Fourier analysis, posterior surface",67,False,,Asymmetry.Axis.4,kept
+HigherOrder.4,expensive,expensive,"Fourier analysis, posterior surface",68,False,,HigherOrder.4,kept
+Spherical.5,expensive,expensive,"Fourier analysis, posterior surface",69,False,"Spherical.5, Sph..Posterior.",Spherical.5,kept
+Regular.5,expensive,expensive,"Fourier analysis, posterior surface",70,False,"Regular.5, Reg..Posterior.",Regular.5,kept
+Regular.Axis.5,expensive,expensive,"Fourier analysis, posterior surface",71,False,,Regular.Axis.5,kept
+Asymmetry.5,expensive,expensive,"Fourier analysis, posterior surface",72,False,"Asymmetry.5, Asy..Posterior.",Asymmetry.5,kept
+Asymmetry.Axis.5,expensive,expensive,"Fourier analysis, posterior surface",73,False,,Asymmetry.Axis.5,kept
+HigherOrder.5,expensive,expensive,"Fourier analysis, posterior surface",74,False,"HigherOrder.5, Hio..Posterior.",HigherOrder.5,kept
+Spherical.6,expensive,expensive,"Fourier analysis, total power",75,False,,Spherical.6,kept
+Regular.6,expensive,expensive,"Fourier analysis, total power",76,False,,Regular.6,kept
+Regular.Axis.6,expensive,expensive,"Fourier analysis, total power",77,False,,Regular.Axis.6,kept
+Asymmetry.6,expensive,expensive,"Fourier analysis, total power",78,False,,Asymmetry.6,kept
+Asymmetry.Axis.6,expensive,expensive,"Fourier analysis, total power",79,False,,Asymmetry.Axis.6,kept
+HigherOrder.6,expensive,expensive,"Fourier analysis, total power",80,False,,HigherOrder.6,kept
+Spherical.7,expensive,expensive,"Fourier analysis, total power",81,False,,Spherical.7,kept
+Regular.7,expensive,expensive,"Fourier analysis, total power",82,False,,Regular.7,kept
+Regular.Axis.7,expensive,expensive,"Fourier analysis, total power",83,False,,Regular.Axis.7,kept
+Asymmetry.7,expensive,expensive,"Fourier analysis, total power",84,False,,Asymmetry.7,kept
+Asymmetry.Axis.7,expensive,expensive,"Fourier analysis, total power",85,False,,Asymmetry.Axis.7,kept
+HigherOrder.7,expensive,expensive,"Fourier analysis, total power",86,False,,HigherOrder.7,kept
+X,expensive,expensive,undocumented reference positions (conservatively expensive),87,False,,X,kept
+Y,expensive,expensive,undocumented reference positions (conservatively expensive),88,False,,Y,kept
+X.1,expensive,expensive,undocumented reference positions (conservatively expensive),89,False,,X.1,kept
+Y.1,expensive,expensive,undocumented reference positions (conservatively expensive),90,False,,Y.1,kept
+X.2,expensive,expensive,undocumented reference positions (conservatively expensive),91,False,,X.2,kept
+Y.2,expensive,expensive,undocumented reference positions (conservatively expensive),92,False,,Y.2,kept
+ApexK,medium,medium,"topographic indices, anterior",93,False,,ApexK,kept
+Ks.0mm.,medium,medium,"topographic indices, anterior",94,False,,Ks.0mm.,kept
+Ks.0mm..Axis,medium,medium,"topographic indices, anterior",95,False,,Ks.0mm..Axis,kept
+Kf.0mm.,medium,medium,"topographic indices, anterior",96,False,,Kf.0mm.,kept
+Kf.0mm..Axis,medium,medium,"topographic indices, anterior",97,False,,Kf.0mm..Axis,kept
+AvgK.0mm.,medium,medium,"topographic indices, anterior",98,False,,AvgK.0mm.,kept
+CYL.0mm.,medium,medium,"topographic indices, anterior",99,False,,CYL.0mm.,kept
+Ks.6mm.,medium,medium,"topographic indices, anterior",100,False,,Ks.6mm.,kept
+Ks.6mm..Axis,medium,medium,"topographic indices, anterior",101,False,,Ks.6mm..Axis,kept
+Kf.6mm.,medium,medium,"topographic indices, anterior",102,False,,Kf.6mm.,kept
+Kf.6mm..Axis,medium,medium,"topographic indices, anterior",103,False,,Kf.6mm..Axis,kept
+AvgK.6mm.,medium,medium,"topographic indices, anterior",104,False,,AvgK.6mm.,kept
+CYL.6mm.,medium,medium,"topographic indices, anterior",105,False,,CYL.6mm.,kept
+DSI.4mm.,medium,medium,"topographic indices, anterior",106,False,,DSI.4mm.,kept
+OSI.4mm.,medium,medium,"topographic indices, anterior",107,False,,OSI.4mm.,kept
+MS.Axis.4mm.,medium,medium,"topographic indices, anterior",108,False,,MS.Axis.4mm.,kept
+DSI.5mm.,medium,medium,"topographic indices, anterior",109,False,,DSI.5mm.,kept
+OSI.5mm.,medium,medium,"topographic indices, anterior",110,False,,OSI.5mm.,kept
+MS.Axis.5mm.,medium,medium,"topographic indices, anterior",111,False,,MS.Axis.5mm.,kept
+DSI.6mm.,medium,medium,"topographic indices, anterior",112,False,,DSI.6mm.,kept
+OSI.6mm.,medium,medium,"topographic indices, anterior",113,False,,OSI.6mm.,kept
+MS.Axis.6mm.,medium,medium,"topographic indices, anterior",114,False,,MS.Axis.6mm.,kept
+DSI.9mm.,medium,medium,"topographic indices, anterior",115,False,"DSI.9mm., DSI",DSI.9mm.,kept
+OSI.9mm.,medium,medium,"topographic indices, anterior",116,False,"OSI.9mm., OSI",OSI.9mm.,kept
+MS.Axis.9mm.,medium,medium,"topographic indices, anterior",117,False,,MS.Axis.9mm.,kept
+CSI,medium,medium,"topographic indices, anterior",118,False,"CSI, CSI.3",CSI,kept
+SD_P.4mm.,medium,medium,"topographic indices, anterior",119,False,,SD_P.4mm.,kept
+CV_P.4mm.,medium,medium,"topographic indices, anterior",120,False,,CV_P.4mm.,kept
+ACP.3mm.,medium,medium,"topographic indices, anterior",121,False,"ACCP, ACP.3mm.",ACCP,dropped: parallel to ACCP
+SAI,medium,medium,"topographic indices, anterior",122,False,,SAI,kept
+K.Max..8mm.,medium,medium,"topographic indices, anterior",123,False,,K.Max..8mm.,kept
+X.3,medium,medium,"topographic indices, anterior",124,False,,X.3,kept
+Y.3,medium,medium,"topographic indices, anterior",125,False,,Y.3,kept
+K.Max..10mm.,medium,medium,"topographic indices, anterior",126,False,,K.Max..10mm.,kept
+X.4,medium,medium,"topographic indices, anterior",127,False,,X.4,kept
+Y.4,medium,medium,"topographic indices, anterior",128,False,,Y.4,kept
+ApexK.1,expensive,expensive,"topographic indices, posterior",129,False,,ApexK.1,kept
+Ks.0mm..1,expensive,expensive,"topographic indices, posterior",130,False,,Ks.0mm..1,kept
+Ks.0mm..Axis.1,expensive,expensive,"topographic indices, posterior",131,False,,Ks.0mm..Axis.1,kept
+Kf.0mm..1,expensive,expensive,"topographic indices, posterior",132,False,,Kf.0mm..1,kept
+Kf.0mm..Axis.1,expensive,expensive,"topographic indices, posterior",133,False,,Kf.0mm..Axis.1,kept
+AvgK.0mm..1,expensive,expensive,"topographic indices, posterior",134,False,,AvgK.0mm..1,kept
+CYL.0mm..1,expensive,expensive,"topographic indices, posterior",135,False,,CYL.0mm..1,kept
+Ks.6mm..1,expensive,expensive,"topographic indices, posterior",136,False,,Ks.6mm..1,kept
+Ks.6mm..Axis.1,expensive,expensive,"topographic indices, posterior",137,False,,Ks.6mm..Axis.1,kept
+Kf.6mm..1,expensive,expensive,"topographic indices, posterior",138,False,,Kf.6mm..1,kept
+Kf.6mm..Axis.1,expensive,expensive,"topographic indices, posterior",139,False,,Kf.6mm..Axis.1,kept
+AvgK.6mm..1,expensive,expensive,"topographic indices, posterior",140,False,,AvgK.6mm..1,kept
+CYL.6mm..1,expensive,expensive,"topographic indices, posterior",141,False,,CYL.6mm..1,kept
+DSI.4mm..1,expensive,expensive,"topographic indices, posterior",142,False,,DSI.4mm..1,kept
+OSI.4mm..1,expensive,expensive,"topographic indices, posterior",143,False,,OSI.4mm..1,kept
+MS.Axis.4mm..1,expensive,expensive,"topographic indices, posterior",144,False,,MS.Axis.4mm..1,kept
+DSI.5mm..1,expensive,expensive,"topographic indices, posterior",145,False,,DSI.5mm..1,kept
+OSI.5mm..1,expensive,expensive,"topographic indices, posterior",146,False,,OSI.5mm..1,kept
+MS.Axis.5mm..1,expensive,expensive,"topographic indices, posterior",147,False,,MS.Axis.5mm..1,kept
+DSI.6mm..1,expensive,expensive,"topographic indices, posterior",148,False,,DSI.6mm..1,kept
+OSI.6mm..1,expensive,expensive,"topographic indices, posterior",149,False,,OSI.6mm..1,kept
+MS.Axis.6mm..1,expensive,expensive,"topographic indices, posterior",150,False,,MS.Axis.6mm..1,kept
+DSI.9mm..1,expensive,expensive,"topographic indices, posterior",151,False,,DSI.9mm..1,kept
+OSI.9mm..1,expensive,expensive,"topographic indices, posterior",152,False,,OSI.9mm..1,kept
+MS.Axis.9mm..1,expensive,expensive,"topographic indices, posterior",153,False,,MS.Axis.9mm..1,kept
+CSI.1,expensive,expensive,"topographic indices, posterior",154,False,,CSI.1,kept
+SD_P.4mm..1,expensive,expensive,"topographic indices, posterior",155,False,,SD_P.4mm..1,kept
+CV_P.4mm..1,expensive,expensive,"topographic indices, posterior",156,False,,CV_P.4mm..1,kept
+ACP.3mm..1,expensive,expensive,"topographic indices, posterior",157,False,"Spherical.4, ACP.3mm..1",Spherical.4,dropped: parallel to Spherical.4
+SAI.1,expensive,expensive,"topographic indices, posterior",158,False,,SAI.1,kept
+K.Max..8mm..1,expensive,expensive,"topographic indices, posterior",159,False,,K.Max..8mm..1,kept
+X.5,expensive,expensive,"topographic indices, posterior",160,False,,X.5,kept
+Y.5,expensive,expensive,"topographic indices, posterior",161,False,,Y.5,kept
+K.Max..10mm..1,expensive,expensive,"topographic indices, posterior",162,False,,K.Max..10mm..1,kept
+X.6,expensive,expensive,"topographic indices, posterior",163,False,,X.6,kept
+Y.6,expensive,expensive,"topographic indices, posterior",164,False,,Y.6,kept
+ApexK.2,expensive,expensive,"topographic indices, total power",165,False,,ApexK.2,kept
+Ks.0mm..2,expensive,expensive,"topographic indices, total power",166,False,,Ks.0mm..2,kept
+Ks.0mm..Axis.2,expensive,expensive,"topographic indices, total power",167,False,,Ks.0mm..Axis.2,kept
+Kf.0mm..2,expensive,expensive,"topographic indices, total power",168,False,,Kf.0mm..2,kept
+Kf.0mm..Axis.2,expensive,expensive,"topographic indices, total power",169,False,,Kf.0mm..Axis.2,kept
+AvgK.0mm..2,expensive,expensive,"topographic indices, total power",170,False,,AvgK.0mm..2,kept
+CYL.0mm..2,expensive,expensive,"topographic indices, total power",171,False,,CYL.0mm..2,kept
+Ks.6mm..2,expensive,expensive,"topographic indices, total power",172,False,,Ks.6mm..2,kept
+Ks.6mm..Axis.2,expensive,expensive,"topographic indices, total power",173,False,,Ks.6mm..Axis.2,kept
+Kf.6mm..2,expensive,expensive,"topographic indices, total power",174,False,,Kf.6mm..2,kept
+Kf.6mm..Axis.2,expensive,expensive,"topographic indices, total power",175,False,,Kf.6mm..Axis.2,kept
+AvgK.6mm..2,expensive,expensive,"topographic indices, total power",176,False,,AvgK.6mm..2,kept
+CYL.6mm..2,expensive,expensive,"topographic indices, total power",177,False,,CYL.6mm..2,kept
+DSI.4mm..2,expensive,expensive,"topographic indices, total power",178,False,,DSI.4mm..2,kept
+OSI.4mm..2,expensive,expensive,"topographic indices, total power",179,False,,OSI.4mm..2,kept
+MS.Axis.4mm..2,expensive,expensive,"topographic indices, total power",180,False,,MS.Axis.4mm..2,kept
+DSI.5mm..2,expensive,expensive,"topographic indices, total power",181,False,,DSI.5mm..2,kept
+OSI.5mm..2,expensive,expensive,"topographic indices, total power",182,False,,OSI.5mm..2,kept
+MS.Axis.5mm..2,expensive,expensive,"topographic indices, total power",183,False,,MS.Axis.5mm..2,kept
+DSI.6mm..2,expensive,expensive,"topographic indices, total power",184,False,,DSI.6mm..2,kept
+OSI.6mm..2,expensive,expensive,"topographic indices, total power",185,False,,OSI.6mm..2,kept
+MS.Axis.6mm..2,expensive,expensive,"topographic indices, total power",186,False,,MS.Axis.6mm..2,kept
+DSI.9mm..2,expensive,expensive,"topographic indices, total power",187,False,,DSI.9mm..2,kept
+OSI.9mm..2,expensive,expensive,"topographic indices, total power",188,False,,OSI.9mm..2,kept
+MS.Axis.9mm..2,expensive,expensive,"topographic indices, total power",189,False,,MS.Axis.9mm..2,kept
+CSI.2,expensive,expensive,"topographic indices, total power",190,False,,CSI.2,kept
+SD_P.4mm..2,expensive,expensive,"topographic indices, total power",191,False,,SD_P.4mm..2,kept
+CV_P.4mm..2,expensive,expensive,"topographic indices, total power",192,False,,CV_P.4mm..2,kept
+ACP.3mm..2,expensive,expensive,"topographic indices, total power",193,False,,ACP.3mm..2,kept
+SAI.2,expensive,expensive,"topographic indices, total power",194,False,,SAI.2,kept
+K.Max..8mm..2,expensive,expensive,"topographic indices, total power",195,False,,K.Max..8mm..2,kept
+X.7,expensive,expensive,"topographic indices, total power",196,False,,X.7,kept
+Y.7,expensive,expensive,"topographic indices, total power",197,False,,Y.7,kept
+K.Max..10mm..2,expensive,expensive,"topographic indices, total power",198,False,,K.Max..10mm..2,kept
+X.8,expensive,expensive,"topographic indices, total power",199,False,,X.8,kept
+Y.8,expensive,expensive,"topographic indices, total power",200,False,,Y.8,kept
+Steepest,medium,medium,"steepest point, anterior",201,False,"Steepest, Steepest.2",Steepest,kept
+X.9,medium,medium,"steepest point, anterior",202,False,,X.9,kept
+Y.9,medium,medium,"steepest point, anterior",203,False,,Y.9,kept
+Steepest.1,expensive,expensive,"steepest point, posterior",204,False,"Steepest.1, Steepest.Posterior., Steepest.3",Steepest.1,kept
+X.10,expensive,expensive,"steepest point, posterior",205,False,,X.10,kept
+Y.10,expensive,expensive,"steepest point, posterior",206,False,,Y.10,kept
+Diameter,identity,,"fitting diameter, constant",207,True,,,identity
+BFS_R,medium,medium,anterior elevation (Placido-derived elevation is approximate),208,False,,BFS_R,kept
+BFS_Ecc,medium,medium,anterior elevation (Placido-derived elevation is approximate),209,True,,,dropped: constant
+BFS_OffX,medium,medium,anterior elevation (Placido-derived elevation is approximate),210,False,,BFS_OffX,kept
+BFS_OffY,medium,medium,anterior elevation (Placido-derived elevation is approximate),211,False,,BFS_OffY,kept
+BFS_OffZ,medium,medium,anterior elevation (Placido-derived elevation is approximate),212,False,,BFS_OffZ,kept
+Highest.0mm.3mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),213,False,"Highest.0mm.3mm., MaxElv",Highest.0mm.3mm.,kept
+X.11,medium,medium,anterior elevation (Placido-derived elevation is approximate),214,False,,X.11,kept
+Y.11,medium,medium,anterior elevation (Placido-derived elevation is approximate),215,False,,Y.11,kept
+Highest.3mm.6mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),216,False,,Highest.3mm.6mm.,kept
+X.12,medium,medium,anterior elevation (Placido-derived elevation is approximate),217,False,,X.12,kept
+Y.12,medium,medium,anterior elevation (Placido-derived elevation is approximate),218,False,,Y.12,kept
+Highest.6mm.9mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),219,False,,Highest.6mm.9mm.,kept
+X.13,medium,medium,anterior elevation (Placido-derived elevation is approximate),220,False,,X.13,kept
+Y.13,medium,medium,anterior elevation (Placido-derived elevation is approximate),221,False,,Y.13,kept
+Highest.0mm.5mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),222,False,,Highest.0mm.5mm.,kept
+X.14,medium,medium,anterior elevation (Placido-derived elevation is approximate),223,False,,X.14,kept
+Y.14,medium,medium,anterior elevation (Placido-derived elevation is approximate),224,False,,Y.14,kept
+RMS_E.3mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),225,False,,RMS_E.3mm.,kept
+RMS_E.4mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),226,False,,RMS_E.4mm.,kept
+RMS_E.5mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),227,False,,RMS_E.5mm.,kept
+RMS_E.6mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),228,False,,RMS_E.6mm.,kept
+SR_E.4mm.,medium,medium,anterior elevation (Placido-derived elevation is approximate),229,False,,SR_E.4mm.,kept
+BFS_R.1,expensive,expensive,posterior elevation,230,False,,BFS_R.1,kept
+BFS_Ecc.1,expensive,expensive,posterior elevation,231,True,,,dropped: constant
+BFS_OffX.1,expensive,expensive,posterior elevation,232,False,,BFS_OffX.1,kept
+BFS_OffY.1,expensive,expensive,posterior elevation,233,False,,BFS_OffY.1,kept
+BFS_OffZ.1,expensive,expensive,posterior elevation,234,False,,BFS_OffZ.1,kept
+Highest.0mm.3mm..1,expensive,expensive,posterior elevation,235,False,"Highest.0mm.3mm..1, MaxElv.1",Highest.0mm.3mm..1,kept
+X.15,expensive,expensive,posterior elevation,236,False,,X.15,kept
+Y.15,expensive,expensive,posterior elevation,237,False,,Y.15,kept
+Highest.3mm.6mm..1,expensive,expensive,posterior elevation,238,False,,Highest.3mm.6mm..1,kept
+X.16,expensive,expensive,posterior elevation,239,False,,X.16,kept
+Y.16,expensive,expensive,posterior elevation,240,False,,Y.16,kept
+Highest.6mm.9mm..1,expensive,expensive,posterior elevation,241,False,,Highest.6mm.9mm..1,kept
+X.17,expensive,expensive,posterior elevation,242,False,,X.17,kept
+Y.17,expensive,expensive,posterior elevation,243,False,,Y.17,kept
+Highest.0mm.5mm..1,expensive,expensive,posterior elevation,244,False,,Highest.0mm.5mm..1,kept
+X.18,expensive,expensive,posterior elevation,245,False,,X.18,kept
+Y.18,expensive,expensive,posterior elevation,246,False,,Y.18,kept
+RMS_E.3mm..1,expensive,expensive,posterior elevation,247,False,,RMS_E.3mm..1,kept
+RMS_E.4mm..1,expensive,expensive,posterior elevation,248,False,,RMS_E.4mm..1,kept
+RMS_E.5mm..1,expensive,expensive,posterior elevation,249,False,,RMS_E.5mm..1,kept
+RMS_E.6mm..1,expensive,expensive,posterior elevation,250,False,,RMS_E.6mm..1,kept
+SR_E.4mm..1,expensive,expensive,posterior elevation,251,False,,SR_E.4mm..1,kept
+Ecc.3mm.,medium,medium,"asphericity / sagittal height, anterior",252,False,,Ecc.3mm.,kept
+Ecc.4mm.,medium,medium,"asphericity / sagittal height, anterior",253,False,,Ecc.4mm.,kept
+Ecc.5mm.,medium,medium,"asphericity / sagittal height, anterior",254,False,,Ecc.5mm.,kept
+Ecc.6mm.,medium,medium,"asphericity / sagittal height, anterior",255,False,,Ecc.6mm.,kept
+Ecc.7mm.,medium,medium,"asphericity / sagittal height, anterior",256,False,,Ecc.7mm.,kept
+Ecc.8mm.,medium,medium,"asphericity / sagittal height, anterior",257,False,,Ecc.8mm.,kept
+Ecc.9mm.,medium,medium,"asphericity / sagittal height, anterior",258,False,"Ecc.9.0mm., Ecc.9.0mm..1, Ecc.9mm.",Ecc.9.0mm.,dropped: parallel to Ecc.9.0mm.
+Ecc.12mm.,medium,medium,"asphericity / sagittal height, anterior",259,False,"Ecc.12mm., Ecc.15mm.",Ecc.12mm.,kept
+Ecc.15mm.,medium,medium,"asphericity / sagittal height, anterior",260,False,"Ecc.12mm., Ecc.15mm.",Ecc.12mm.,dropped: parallel to Ecc.12mm.
+SR_H.3mm.,medium,medium,"asphericity / sagittal height, anterior",261,False,,SR_H.3mm.,kept
+SR_H.4mm.,medium,medium,"asphericity / sagittal height, anterior",262,False,,SR_H.4mm.,kept
+SR_H.5mm.,medium,medium,"asphericity / sagittal height, anterior",263,False,,SR_H.5mm.,kept
+SR_H.6mm.,medium,medium,"asphericity / sagittal height, anterior",264,False,,SR_H.6mm.,kept
+Avg_H.5mm.,medium,medium,"asphericity / sagittal height, anterior",265,False,,Avg_H.5mm.,kept
+Avg_H.6mm.,medium,medium,"asphericity / sagittal height, anterior",266,False,,Avg_H.6mm.,kept
+Avg_H.7mm.,medium,medium,"asphericity / sagittal height, anterior",267,False,,Avg_H.7mm.,kept
+Avg_H.8mm.,medium,medium,"asphericity / sagittal height, anterior",268,False,"Avg_H.8mm., Height.Avg..Angle0.360.Dia8.FlatRate0.",Avg_H.8mm.,kept
+Avg_H.9mm.,medium,medium,"asphericity / sagittal height, anterior",269,False,,Avg_H.9mm.,kept
+Avg_H.10mm.,medium,medium,"asphericity / sagittal height, anterior",270,False,,Avg_H.10mm.,kept
+Ecc.3mm..1,expensive,expensive,"asphericity / sagittal height, posterior",271,False,,Ecc.3mm..1,kept
+Ecc.4mm..1,expensive,expensive,"asphericity / sagittal height, posterior",272,False,,Ecc.4mm..1,kept
+Ecc.5mm..1,expensive,expensive,"asphericity / sagittal height, posterior",273,False,,Ecc.5mm..1,kept
+Ecc.6mm..1,expensive,expensive,"asphericity / sagittal height, posterior",274,False,,Ecc.6mm..1,kept
+Ecc.7mm..1,expensive,expensive,"asphericity / sagittal height, posterior",275,False,,Ecc.7mm..1,kept
+Ecc.8mm..1,expensive,expensive,"asphericity / sagittal height, posterior",276,False,,Ecc.8mm..1,kept
+Ecc.9mm..1,expensive,expensive,"asphericity / sagittal height, posterior",277,False,"Ecc.9.0mm..2, Ecc.9mm..1",Ecc.9.0mm..2,dropped: parallel to Ecc.9.0mm..2
+Ecc.12mm..1,expensive,expensive,"asphericity / sagittal height, posterior",278,False,"Ecc.12mm..1, Ecc.15mm..1",Ecc.12mm..1,kept
+Ecc.15mm..1,expensive,expensive,"asphericity / sagittal height, posterior",279,False,"Ecc.12mm..1, Ecc.15mm..1",Ecc.12mm..1,dropped: parallel to Ecc.12mm..1
+SR_H.3mm..1,expensive,expensive,"asphericity / sagittal height, posterior",280,False,,SR_H.3mm..1,kept
+SR_H.4mm..1,expensive,expensive,"asphericity / sagittal height, posterior",281,False,,SR_H.4mm..1,kept
+SR_H.5mm..1,expensive,expensive,"asphericity / sagittal height, posterior",282,False,,SR_H.5mm..1,kept
+SR_H.6mm..1,expensive,expensive,"asphericity / sagittal height, posterior",283,False,,SR_H.6mm..1,kept
+Avg_H.5mm..1,expensive,expensive,"asphericity / sagittal height, posterior",284,False,,Avg_H.5mm..1,kept
+Avg_H.6mm..1,expensive,expensive,"asphericity / sagittal height, posterior",285,False,,Avg_H.6mm..1,kept
+Avg_H.7mm..1,expensive,expensive,"asphericity / sagittal height, posterior",286,False,,Avg_H.7mm..1,kept
+Avg_H.8mm..1,expensive,expensive,"asphericity / sagittal height, posterior",287,False,,Avg_H.8mm..1,kept
+Avg_H.9mm..1,expensive,expensive,"asphericity / sagittal height, posterior",288,False,,Avg_H.9mm..1,kept
+Avg_H.10mm..1,expensive,expensive,"asphericity / sagittal height, posterior",289,False,,Avg_H.10mm..1,kept
+CSI_T,expensive,expensive,pachymetry map,290,False,,CSI_T,kept
+SD_T.4mm.,expensive,expensive,pachymetry map,291,False,,SD_T.4mm.,kept
+SD_T.5mm.,expensive,expensive,pachymetry map,292,False,,SD_T.5mm.,kept
+SD_T.6mm.,expensive,expensive,pachymetry map,293,False,,SD_T.6mm.,kept
+CV_T.4mm.,expensive,expensive,pachymetry map,294,False,,CV_T.4mm.,kept
+CV_T.5mm.,expensive,expensive,pachymetry map,295,False,,CV_T.5mm.,kept
+CV_T.6mm.,expensive,expensive,pachymetry map,296,False,,CV_T.6mm.,kept
+PSI_SD.6mm.,expensive,expensive,pachymetry map,297,False,,PSI_SD.6mm.,kept
+PSI_CV.6mm.,expensive,expensive,pachymetry map,298,False,,PSI_CV.6mm.,kept
+Avg_T.6mm.,expensive,expensive,pachymetry map,299,False,,Avg_T.6mm.,kept
+Thickest,expensive,expensive,pachymetry map,300,False,,Thickest,kept
+LocationX.1,expensive,expensive,pachymetry map,301,False,,LocationX.1,kept
+LocationY.1,expensive,expensive,pachymetry map,302,False,,LocationY.1,kept
+Apex.1,expensive,expensive,pachymetry map,303,True,,,dropped: constant
+Thinnest.4mm.,expensive,expensive,pachymetry map,304,True,,,dropped: constant
+LocationX.2,expensive,expensive,pachymetry map,305,True,,,dropped: constant
+LocationY.2,expensive,expensive,pachymetry map,306,True,,,dropped: constant
+CSI_T.1,expensive,expensive,pachymetry map,307,True,,,dropped: constant
+SD_T.4mm..1,expensive,expensive,pachymetry map,308,True,,,dropped: constant
+CV_T.4mm..1,expensive,expensive,pachymetry map,309,True,,,dropped: constant
+Apex.2,expensive,expensive,pachymetry map,310,True,,,dropped: constant
+Thinnest.4mm..1,expensive,expensive,pachymetry map,311,True,,,dropped: constant
+LocationX.3,expensive,expensive,pachymetry map,312,True,,,dropped: constant
+LocationY.3,expensive,expensive,pachymetry map,313,True,,,dropped: constant
+CSI_T.2,expensive,expensive,pachymetry map,314,True,,,dropped: constant
+SD_T.4mm..2,expensive,expensive,pachymetry map,315,True,,,dropped: constant
+CV_T.4mm..2,expensive,expensive,pachymetry map,316,True,,,dropped: constant
+RMS_E.4mm..2,expensive,expensive,pachymetry map,317,True,,,dropped: constant
+SR_E.4mm..2,expensive,expensive,pachymetry map,318,True,,,dropped: constant
+Sph..Keratometric.,medium,medium,"Fourier summary, anterior keratometric",319,False,"Spherical.1, Spherical.3, Sph..Keratometric.",Spherical.1,dropped: parallel to Spherical.1
+Reg..Keratometric.,medium,medium,"Fourier summary, anterior keratometric",320,False,"Regular.1, Regular.3, Reg..Keratometric.",Regular.1,dropped: parallel to Regular.1
+Asy..Keratometric.,medium,medium,"Fourier summary, anterior keratometric",321,False,"Asymmetry.1, Asymmetry.3, Asy..Keratometric.",Asymmetry.1,dropped: parallel to Asymmetry.1
+Hio..Keratometric.,medium,medium,"Fourier summary, anterior keratometric",322,False,"HigherOrder.1, HigherOrder.3, Hio..Keratometric.",HigherOrder.1,dropped: parallel to HigherOrder.1
+Sph..Posterior.,expensive,expensive,"summary, posterior / pachymetry",323,False,"Spherical.5, Sph..Posterior.",Spherical.5,dropped: parallel to Spherical.5
+Reg..Posterior.,expensive,expensive,"summary, posterior / pachymetry",324,False,"Regular.5, Reg..Posterior.",Regular.5,dropped: parallel to Regular.5
+Asy..Posterior.,expensive,expensive,"summary, posterior / pachymetry",325,False,"Asymmetry.5, Asy..Posterior.",Asymmetry.5,dropped: parallel to Asymmetry.5
+Hio..Posterior.,expensive,expensive,"summary, posterior / pachymetry",326,False,"HigherOrder.5, Hio..Posterior.",HigherOrder.5,dropped: parallel to HigherOrder.5
+Steepest.Posterior.,expensive,expensive,"summary, posterior / pachymetry",327,False,"Steepest.1, Steepest.Posterior., Steepest.3",Steepest.1,dropped: parallel to Steepest.1
+Thinnest.1,expensive,expensive,"summary, posterior / pachymetry",328,False,"Thinnest, Thinnest.1",Thinnest,dropped: parallel to Thinnest
+Score.Anterior.,score,medium,"keratoconus screening score, anterior surface",329,False,,Score.Anterior.,kept
+AA.6mm..Anterior.,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",330,False,,,identity
+Score.Posterior.,score,expensive,"keratoconus screening score, posterior surface",331,False,,Score.Posterior.,kept
+AA.6mm..Posterior.,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",332,False,,,identity
+BFS.Angle0.360.Dia4.9.Float.,medium,medium,anterior BFS fit / lens design parameters,333,False,,BFS.Angle0.360.Dia4.9.Float.,kept
+X.19,medium,medium,anterior BFS fit / lens design parameters,334,False,,X.19,kept
+Y.19,medium,medium,anterior BFS fit / lens design parameters,335,False,,Y.19,kept
+Z,medium,medium,anterior BFS fit / lens design parameters,336,False,,Z,kept
+LD8.5,medium,medium,anterior BFS fit / lens design parameters,337,False,"LD8.5, LD8.8, LD9.4",LD8.5,kept
+LD8.8,medium,medium,anterior BFS fit / lens design parameters,338,False,"LD8.5, LD8.8, LD9.4",LD8.5,dropped: parallel to LD8.5
+LD9.4,medium,medium,anterior BFS fit / lens design parameters,339,False,"LD8.5, LD8.8, LD9.4",LD8.5,dropped: parallel to LD8.5
+Height.Avg..Angle0.360.Dia8.FlatRate0.,medium,medium,anterior BFS fit / lens design parameters,340,False,"Avg_H.8mm., Height.Avg..Angle0.360.Dia8.FlatRate0.",Avg_H.8mm.,dropped: parallel to Avg_H.8mm.
+R.Angle0.360.Dia8.FlatRate0.,medium,medium,anterior BFS fit / lens design parameters,341,False,,R.Angle0.360.Dia8.FlatRate0.,kept
+Ks.4,cheap,cheap,classifier inputs (copies),342,False,"Ks, Ks.1, Ks.4",Ks,dropped: parallel to Ks
+Kf.4,cheap,cheap,classifier inputs (copies),343,False,"Kf, Kf.1, Kf.4",Kf,dropped: parallel to Kf
+AA.4,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",344,False,,,identity
+DSI,medium,medium,classifier inputs (copies),345,False,"DSI.9mm., DSI",DSI.9mm.,dropped: parallel to DSI.9mm.
+OSI,medium,medium,classifier inputs (copies),346,False,"OSI.9mm., OSI",OSI.9mm.,dropped: parallel to OSI.9mm.
+CSI.3,medium,medium,classifier inputs (copies),347,False,"CSI, CSI.3",CSI,dropped: parallel to CSI
+KPI,score,medium,"Klyce-Maeda Keratoconus Prediction Index: linear function of Ks, Kf, AA, DSI, OSI, CSI, SAI (R2 = 1.0 on the data)",348,False,,KPI,kept
+KCI,score,medium,Klyce-Maeda Keratoconus Index: expert-system classifier (decision tree + KPI) on anterior topography,349,False,,KCI,kept
+Result,score,medium,0/1 Klyce-Maeda screening result; equals KCI > 0 in 3155 of 3162 eyes,350,False,,Result,kept
+MaxElv,medium,medium,anterior elevation extremes,351,False,"Highest.0mm.3mm., MaxElv",Highest.0mm.3mm.,dropped: parallel to Highest.0mm.3mm.
+MinElv,medium,medium,anterior elevation extremes,352,False,,MinElv,kept
+RangeElv,medium,medium,anterior elevation extremes,353,False,,RangeElv,kept
+Result.1,score,medium,0/1: anterior elevation range RangeElv >= 30 um (exact threshold in data),354,False,,Result.1,kept
+MaxElv.1,expensive,expensive,posterior elevation extremes,355,False,"Highest.0mm.3mm..1, MaxElv.1",Highest.0mm.3mm..1,dropped: parallel to Highest.0mm.3mm..1
+MinElv.1,expensive,expensive,posterior elevation extremes,356,False,,MinElv.1,kept
+RangeElv.1,expensive,expensive,posterior elevation extremes,357,False,,RangeElv.1,kept
+Result.2,score,expensive,0/1: posterior elevation range RangeElv.1 >= 60 um (exact threshold in data),358,False,,Result.2,kept
+Steepest.2,medium,medium,copy of Steepest,359,False,"Steepest, Steepest.2",Steepest,dropped: parallel to Steepest
+Result.3,score,medium,0/1: anterior steepest radius Steepest <= 7.0 mm (threshold in data),360,False,,Result.3,kept
+Steepest.3,expensive,expensive,copy of Steepest.1,361,False,"Steepest.1, Steepest.Posterior., Steepest.3",Steepest.1,dropped: parallel to Steepest.1
+Result.4,score,expensive,0/1: posterior steepest radius Steepest.1 <= 5.6 mm (threshold in data),362,False,,Result.4,kept
+LabelNum,score,medium,anterior cone-region analysis: number of labelled steep regions / 0-1 flag (undocumented),363,False,,LabelNum,kept
+Steepest.4,medium,medium,"cone-region measurements, anterior (undocumented)",364,False,,Steepest.4,kept
+OffX,medium,medium,"cone-region measurements, anterior (undocumented)",365,False,,OffX,kept
+OffY,medium,medium,"cone-region measurements, anterior (undocumented)",366,False,,OffY,kept
+P_Contact,score,medium,anterior cone-region analysis: number of labelled steep regions / 0-1 flag (undocumented),367,False,,P_Contact,kept
+Area,medium,medium,"cone-region measurements, anterior (undocumented)",368,False,,Area,kept
+AvgRc,medium,medium,"cone-region measurements, anterior (undocumented)",369,False,,AvgRc,kept
+Result.5,score,medium,"0/1 anterior cone-region result, driven mainly by Area (no single threshold)",370,False,,Result.5,kept
+LabelNum.1,score,expensive,posterior cone-region analysis: number of labelled steep regions / 0-1 flag (undocumented),371,False,,LabelNum.1,kept
+Steepest.5,expensive,expensive,"cone-region measurements, posterior (undocumented)",372,False,,Steepest.5,kept
+OffX.1,expensive,expensive,"cone-region measurements, posterior (undocumented)",373,False,,OffX.1,kept
+OffY.1,expensive,expensive,"cone-region measurements, posterior (undocumented)",374,False,,OffY.1,kept
+P_Contact.1,score,expensive,posterior cone-region analysis: number of labelled steep regions / 0-1 flag (undocumented),375,False,,P_Contact.1,kept
+Area.1,expensive,expensive,"cone-region measurements, posterior (undocumented)",376,False,,Area.1,kept
+AvgRc.1,expensive,expensive,"cone-region measurements, posterior (undocumented)",377,False,,AvgRc.1,kept
+Result.6,score,expensive,"0/1 posterior cone-region result, driven mainly by Area.1 (no single threshold)",378,False,,Result.6,kept
+Apex.3,cheap,cheap,copy of Apex,379,False,"Apex, Apex.3",Apex,dropped: parallel to Apex
+X0deg,expensive,expensive,thickness along meridians (pachymetry map),380,False,,X0deg,kept
+X45deg,expensive,expensive,thickness along meridians (pachymetry map),381,False,,X45deg,kept
+X90deg,expensive,expensive,thickness along meridians (pachymetry map),382,False,,X90deg,kept
+X135deg,expensive,expensive,thickness along meridians (pachymetry map),383,False,,X135deg,kept
+X180deg,expensive,expensive,thickness along meridians (pachymetry map),384,False,,X180deg,kept
+X225deg,expensive,expensive,thickness along meridians (pachymetry map),385,False,,X225deg,kept
+X270deg,expensive,expensive,thickness along meridians (pachymetry map),386,False,,X270deg,kept
+X315deg,expensive,expensive,thickness along meridians (pachymetry map),387,False,,X315deg,kept
+X0deg.1,expensive,expensive,thickness along meridians (pachymetry map),388,False,,X0deg.1,kept
+X45deg.1,expensive,expensive,thickness along meridians (pachymetry map),389,False,,X45deg.1,kept
+X90deg.1,expensive,expensive,thickness along meridians (pachymetry map),390,False,,X90deg.1,kept
+X135deg.1,expensive,expensive,thickness along meridians (pachymetry map),391,False,,X135deg.1,kept
+X180deg.1,expensive,expensive,thickness along meridians (pachymetry map),392,False,,X180deg.1,kept
+BFS.1mm.,medium,medium,"best-fit sphere radius by diameter, anterior",393,False,,BFS.1mm.,kept
+BFS.2mm.,medium,medium,"best-fit sphere radius by diameter, anterior",394,False,,BFS.2mm.,kept
+BFS.3mm.,medium,medium,"best-fit sphere radius by diameter, anterior",395,False,,BFS.3mm.,kept
+BFS.4mm.,medium,medium,"best-fit sphere radius by diameter, anterior",396,False,,BFS.4mm.,kept
+BFS.5mm.,medium,medium,"best-fit sphere radius by diameter, anterior",397,False,,BFS.5mm.,kept
+BFS.6mm.,medium,medium,"best-fit sphere radius by diameter, anterior",398,False,,BFS.6mm.,kept
+BFS.7mm.,medium,medium,"best-fit sphere radius by diameter, anterior",399,False,,BFS.7mm.,kept
+BFS.8mm.,medium,medium,"best-fit sphere radius by diameter, anterior",400,False,,BFS.8mm.,kept
+BFS.1mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",401,False,,BFS.1mm..1,kept
+BFS.2mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",402,False,,BFS.2mm..1,kept
+BFS.3mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",403,False,,BFS.3mm..1,kept
+BFS.4mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",404,False,,BFS.4mm..1,kept
+BFS.5mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",405,False,,BFS.5mm..1,kept
+BFS.6mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",406,False,,BFS.6mm..1,kept
+BFS.7mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",407,False,,BFS.7mm..1,kept
+BFS.8mm..1,expensive,expensive,"best-fit sphere radius by diameter, posterior",408,False,,BFS.8mm..1,kept
+coma,medium,medium,"corneal aberrations, anterior surface",409,False,,coma,kept
+coma.axis,medium,medium,"corneal aberrations, anterior surface",410,False,,coma.axis,kept
+SA.C40.,medium,medium,"corneal aberrations, anterior surface",411,False,,SA.C40.,kept
+S35.coma.like.,medium,medium,"corneal aberrations, anterior surface",412,False,,S35.coma.like.,kept
+S46.sph..like.,medium,medium,"corneal aberrations, anterior surface",413,False,,S46.sph..like.,kept
+HOAs.S3456.,medium,medium,"corneal aberrations, anterior surface",414,False,,HOAs.S3456.,kept
+coma.1,medium,medium,"corneal aberrations, anterior surface",415,False,,coma.1,kept
+coma.axis.1,medium,medium,"corneal aberrations, anterior surface",416,False,,coma.axis.1,kept
+SA.C40..1,medium,medium,"corneal aberrations, anterior surface",417,False,,SA.C40..1,kept
+S35.coma.like..1,medium,medium,"corneal aberrations, anterior surface",418,False,,S35.coma.like..1,kept
+S46.sph..like..1,medium,medium,"corneal aberrations, anterior surface",419,False,,S46.sph..like..1,kept
+HOAs.S3456..1,medium,medium,"corneal aberrations, anterior surface",420,False,,HOAs.S3456..1,kept
+coma.2,expensive,expensive,"corneal aberrations, posterior surface",421,False,,coma.2,kept
+coma.axis.2,expensive,expensive,"corneal aberrations, posterior surface",422,False,,coma.axis.2,kept
+SA.C40..2,expensive,expensive,"corneal aberrations, posterior surface",423,False,,SA.C40..2,kept
+S35.coma.like..2,expensive,expensive,"corneal aberrations, posterior surface",424,False,,S35.coma.like..2,kept
+S46.sph..like..2,expensive,expensive,"corneal aberrations, posterior surface",425,False,,S46.sph..like..2,kept
+HOAs.S3456..2,expensive,expensive,"corneal aberrations, posterior surface",426,False,,HOAs.S3456..2,kept
+coma.3,expensive,expensive,"corneal aberrations, posterior surface",427,False,,coma.3,kept
+coma.axis.3,expensive,expensive,"corneal aberrations, posterior surface",428,False,,coma.axis.3,kept
+SA.C40..3,expensive,expensive,"corneal aberrations, posterior surface",429,False,,SA.C40..3,kept
+S35.coma.like..3,expensive,expensive,"corneal aberrations, posterior surface",430,False,,S35.coma.like..3,kept
+S46.sph..like..3,expensive,expensive,"corneal aberrations, posterior surface",431,False,,S46.sph..like..3,kept
+HOAs.S3456..3,expensive,expensive,"corneal aberrations, posterior surface",432,False,,HOAs.S3456..3,kept
+coma.4,expensive,expensive,"corneal aberrations, total",433,False,,coma.4,kept
+coma.axis.4,expensive,expensive,"corneal aberrations, total",434,False,,coma.axis.4,kept
+SA.C40..4,expensive,expensive,"corneal aberrations, total",435,False,,SA.C40..4,kept
+S35.coma.like..4,expensive,expensive,"corneal aberrations, total",436,False,,S35.coma.like..4,kept
+S46.sph..like..4,expensive,expensive,"corneal aberrations, total",437,False,,S46.sph..like..4,kept
+HOAs.S3456..4,expensive,expensive,"corneal aberrations, total",438,False,,HOAs.S3456..4,kept
+coma.5,expensive,expensive,"corneal aberrations, total",439,False,,coma.5,kept
+coma.axis.5,expensive,expensive,"corneal aberrations, total",440,False,,coma.axis.5,kept
+SA.C40..5,expensive,expensive,"corneal aberrations, total",441,False,,SA.C40..5,kept
+S35.coma.like..5,expensive,expensive,"corneal aberrations, total",442,False,,S35.coma.like..5,kept
+S46.sph..like..5,expensive,expensive,"corneal aberrations, total",443,False,,S46.sph..like..5,kept
+HOAs.S3456..5,expensive,expensive,"corneal aberrations, total",444,False,,HOAs.S3456..5,kept
+AA.5,identity,,"analyzed area (% of map with valid data): measurement quality, not an eye property",445,False,,,identity
+En.Anterior.,identity,,"flag, always 'Enable'",446,True,,,identity
+ESI.Anterior.,score,medium,"CASIA Ectasia Screening Index, anterior surface (proprietary algorithm)",447,False,,ESI.Anterior.,kept
+ESI.Posterior.,score,expensive,"CASIA Ectasia Screening Index, posterior surface (proprietary algorithm)",448,False,,ESI.Posterior.,kept
