@@ -1,0 +1,6 @@
+model_family,median_imputation,robust_scaling,cone_region_detected
+Logistic Regression,yes,yes,passthrough
+k-NN,yes,yes,passthrough
+Gaussian Naive Bayes,yes,no,passthrough
+Trees and tree ensembles,yes,no,passthrough
+Dummy baseline,yes,no,passthrough

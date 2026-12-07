@@ -1,0 +1,7 @@
+,,max_dev_pp,max_dev_pp,max_dev_pp,kc_dev_pp,kc_dev_pp,kc_dev_pp
+,,mean,std,max,mean,std,max
+part,method,,,,,,
+test,random,1.504,0.844,5.035,0.725,0.542,2.819
+test,stratified,0.038,0.0,0.038,0.038,0.0,0.038
+train,random,0.502,0.281,1.68,0.242,0.181,0.941
+train,stratified,0.013,0.0,0.013,0.013,0.0,0.013

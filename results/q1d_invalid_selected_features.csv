@@ -1,0 +1,5 @@
+k,features_selected_on_all_training_rows
+5,"Steepest, S35.coma.like., HOAs.S3456., S35.coma.like..1, HOAs.S3456..1"
+10,"Asymmetry.1, DSI.4mm., DSI.6mm., SAI, Steepest, Highest.0mm.5mm., S35.coma.like., HOAs.S3456., S35.coma.like..1, HOAs.S3456..1"
+20,"Asymmetry, Asymmetry.1, DSI.4mm., DSI.5mm., OSI.5mm., DSI.6mm., OSI.6mm., SD_P.4mm., CV_P.4mm., SAI, K.Max..8mm., Steepest, Highest.0mm.5mm., RangeElv, coma, S35.coma.like., HOAs.S3456., S35.coma.like..1, S46.sph..like..1, HOAs.S3456..1"
+50,"AvgK, Apex, ACCP, Spherical, Asymmetry, HigherOrder, Regular.1, Asymmetry.1, HigherOrder.1, DSI.4mm., OSI.4mm., DSI.5mm., OSI.5mm., DSI.6mm., OSI.6mm., DSI.9mm., OSI.9mm., SD_P.4mm., CV_P.4mm., SAI, K.Max..8mm., K.Max..10mm., Steepest, BFS_OffY, Highest.0mm.3mm., Highest.3mm.6mm., Highest.0mm.5mm., RMS_E.4mm., RMS_E.5mm., RMS_E.6mm., SR_E.4mm., SR_H.4mm., SR_H.5mm., MinElv, RangeElv, Steepest.4, Area, AvgRc, BFS.1mm., BFS.2mm., BFS.3mm., BFS.4mm., coma, S35.coma.like., S46.sph..like., HOAs.S3456., coma.1, S35.coma.like..1, S46.sph..like..1, HOAs.S3456..1"

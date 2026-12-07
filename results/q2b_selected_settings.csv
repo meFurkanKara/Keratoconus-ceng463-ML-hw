@@ -1,0 +1,7 @@
+set,model,n_candidates,search_time_s,selected_settings,selected_mean_kc_f05,selected_std_kc_f05,selected_mean_macro_f1,selected_mean_accuracy,highest_mean_settings,highest_mean_kc_f05,threshold_1se
+cheap,logistic_regression,22,3.4,"C=0.03162, class_weight=none",0.5555,0.0995,0.4906,0.7005,"C=0.3162, class_weight=none",0.5737,0.5479
+cheap,naive_bayes,51,5.4,"rep=gaussian, var_smoothing=0.1",0.6405,0.0984,0.5021,0.7018,"rep=gaussian, var_smoothing=0.003162",0.6628,0.6303
+cheap,knn,52,8.2,"n_neighbors=49, weights=uniform, pca=none",0.6649,0.0976,0.5361,0.7149,"n_neighbors=9, weights=uniform, pca=none",0.6908,0.6646
+cheap_medium,logistic_regression,22,223.6,"C=0.01, class_weight=none",0.6761,0.0895,0.6042,0.7364,"C=0.03162, class_weight=none",0.6779,0.6499
+cheap_medium,naive_bayes,51,25.4,"rep=gaussian, var_smoothing=0.1",0.6122,0.0688,0.5154,0.7031,"rep=gaussian, var_smoothing=3.162e-05",0.6353,0.6076
+cheap_medium,knn,260,270.9,"n_neighbors=51, weights=distance, pca=0.99",0.6723,0.0911,0.5349,0.7107,"n_neighbors=39, weights=distance, pca=0.99",0.6809,0.6489

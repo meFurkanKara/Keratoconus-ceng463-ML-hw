@@ -1,0 +1,7 @@
+set,model,kc_f05
+cheap_medium,knn,0.674
+cheap_medium,logistic_regression,0.6481
+cheap,knn,0.6452
+cheap,naive_bayes,0.6394
+cheap_medium,naive_bayes,0.6006
+cheap,logistic_regression,0.5407

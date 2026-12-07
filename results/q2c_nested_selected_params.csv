@@ -1,0 +1,81 @@
+set,model,outer_fold,selected_settings
+cheap,dummy_majority,0,-
+cheap,dummy_majority,1,-
+cheap,dummy_majority,2,-
+cheap,dummy_majority,3,-
+cheap,dummy_majority,4,-
+cheap,dummy_majority,5,-
+cheap,dummy_majority,6,-
+cheap,dummy_majority,7,-
+cheap,dummy_majority,8,-
+cheap,dummy_majority,9,-
+cheap,logistic_regression,0,"C=0.03162, class_weight=none"
+cheap,logistic_regression,1,"C=0.01, class_weight=none"
+cheap,logistic_regression,2,"C=0.03162, class_weight=none"
+cheap,logistic_regression,3,"C=0.03162, class_weight=none"
+cheap,logistic_regression,4,"C=0.003162, class_weight=balanced"
+cheap,logistic_regression,5,"C=0.03162, class_weight=none"
+cheap,logistic_regression,6,"C=0.03162, class_weight=none"
+cheap,logistic_regression,7,"C=0.03162, class_weight=none"
+cheap,logistic_regression,8,"C=0.03162, class_weight=none"
+cheap,logistic_regression,9,"C=0.03162, class_weight=none"
+cheap,naive_bayes,0,"rep=gaussian, var_smoothing=0.01"
+cheap,naive_bayes,1,"rep=gaussian, var_smoothing=0.01"
+cheap,naive_bayes,2,"rep=gaussian, var_smoothing=0.003162"
+cheap,naive_bayes,3,"rep=gaussian, var_smoothing=0.1"
+cheap,naive_bayes,4,"rep=gaussian, var_smoothing=0.1"
+cheap,naive_bayes,5,"rep=gaussian, var_smoothing=0.01"
+cheap,naive_bayes,6,"rep=gaussian, var_smoothing=0.01"
+cheap,naive_bayes,7,"rep=gaussian, var_smoothing=0.01"
+cheap,naive_bayes,8,"rep=gaussian, var_smoothing=0.01"
+cheap,naive_bayes,9,"rep=gaussian, var_smoothing=0.03162"
+cheap,knn,0,"n_neighbors=49, weights=distance, pca=none"
+cheap,knn,1,"n_neighbors=29, weights=distance, pca=none"
+cheap,knn,2,"n_neighbors=7, weights=uniform, pca=none"
+cheap,knn,3,"n_neighbors=51, weights=uniform, pca=none"
+cheap,knn,4,"n_neighbors=31, weights=distance, pca=none"
+cheap,knn,5,"n_neighbors=51, weights=distance, pca=none"
+cheap,knn,6,"n_neighbors=51, weights=distance, pca=none"
+cheap,knn,7,"n_neighbors=49, weights=distance, pca=none"
+cheap,knn,8,"n_neighbors=49, weights=distance, pca=none"
+cheap,knn,9,"n_neighbors=51, weights=distance, pca=none"
+cheap_medium,dummy_majority,0,-
+cheap_medium,dummy_majority,1,-
+cheap_medium,dummy_majority,2,-
+cheap_medium,dummy_majority,3,-
+cheap_medium,dummy_majority,4,-
+cheap_medium,dummy_majority,5,-
+cheap_medium,dummy_majority,6,-
+cheap_medium,dummy_majority,7,-
+cheap_medium,dummy_majority,8,-
+cheap_medium,dummy_majority,9,-
+cheap_medium,logistic_regression,0,"C=0.01, class_weight=none"
+cheap_medium,logistic_regression,1,"C=0.03162, class_weight=none"
+cheap_medium,logistic_regression,2,"C=0.001, class_weight=balanced"
+cheap_medium,logistic_regression,3,"C=0.01, class_weight=none"
+cheap_medium,logistic_regression,4,"C=0.01, class_weight=none"
+cheap_medium,logistic_regression,5,"C=0.001, class_weight=none"
+cheap_medium,logistic_regression,6,"C=0.01, class_weight=none"
+cheap_medium,logistic_regression,7,"C=0.001, class_weight=balanced"
+cheap_medium,logistic_regression,8,"C=0.01, class_weight=none"
+cheap_medium,logistic_regression,9,"C=0.003162, class_weight=none"
+cheap_medium,naive_bayes,0,"rep=gaussian, var_smoothing=0.1"
+cheap_medium,naive_bayes,1,"rep=gaussian, var_smoothing=0.03162"
+cheap_medium,naive_bayes,2,"rep=gaussian, var_smoothing=0.1"
+cheap_medium,naive_bayes,3,"rep=gaussian, var_smoothing=0.1"
+cheap_medium,naive_bayes,4,"rep=gaussian, var_smoothing=0.001"
+cheap_medium,naive_bayes,5,"rep=gaussian, var_smoothing=0.03162"
+cheap_medium,naive_bayes,6,"rep=gaussian, var_smoothing=0.03162"
+cheap_medium,naive_bayes,7,"rep=gaussian, var_smoothing=0.1"
+cheap_medium,naive_bayes,8,"rep=gaussian, var_smoothing=0.1"
+cheap_medium,naive_bayes,9,"rep=gaussian, var_smoothing=0.03162"
+cheap_medium,knn,0,"n_neighbors=51, weights=distance, pca=none"
+cheap_medium,knn,1,"n_neighbors=51, weights=distance, pca=none"
+cheap_medium,knn,2,"n_neighbors=47, weights=distance, pca=none"
+cheap_medium,knn,3,"n_neighbors=51, weights=distance, pca=none"
+cheap_medium,knn,4,"n_neighbors=51, weights=distance, pca=none"
+cheap_medium,knn,5,"n_neighbors=51, weights=distance, pca=0.99"
+cheap_medium,knn,6,"n_neighbors=51, weights=distance, pca=none"
+cheap_medium,knn,7,"n_neighbors=25, weights=distance, pca=none"
+cheap_medium,knn,8,"n_neighbors=51, weights=distance, pca=0.99"
+cheap_medium,knn,9,"n_neighbors=51, weights=distance, pca=none"

@@ -1,0 +1,49 @@
+set,model,arm,true_class,n_eyes,missed_share,predicted_normal,predicted_forme fruste,predicted_keratoconus
+cheap,logistic_regression,baseline,normal,1537,0.026,0.974,0.0208,0.0052
+cheap,logistic_regression,baseline,forme fruste,590,0.8424,0.8102,0.1576,0.0322
+cheap,logistic_regression,baseline,keratoconus,244,0.709,0.3934,0.3156,0.291
+cheap,logistic_regression,class_weighting,normal,1537,0.2589,0.7411,0.2238,0.0351
+cheap,logistic_regression,class_weighting,forme fruste,590,0.5627,0.3847,0.4373,0.178
+cheap,logistic_regression,class_weighting,keratoconus,244,0.4016,0.168,0.2336,0.5984
+cheap,logistic_regression,oversampling,normal,1537,0.2642,0.7358,0.2264,0.0377
+cheap,logistic_regression,oversampling,forme fruste,590,0.5525,0.3831,0.4475,0.1695
+cheap,logistic_regression,oversampling,keratoconus,244,0.3975,0.1639,0.2336,0.6025
+cheap,naive_bayes,baseline,normal,1537,0.0195,0.9805,0.0163,0.0033
+cheap,naive_bayes,baseline,forme fruste,590,0.8831,0.8525,0.1169,0.0305
+cheap,naive_bayes,baseline,keratoconus,244,0.6393,0.5,0.1393,0.3607
+cheap,naive_bayes,class_weighting,normal,1537,0.1334,0.8666,0.1197,0.0137
+cheap,naive_bayes,class_weighting,forme fruste,590,0.7407,0.6559,0.2593,0.0847
+cheap,naive_bayes,class_weighting,keratoconus,244,0.5041,0.3238,0.1803,0.4959
+cheap,naive_bayes,oversampling,normal,1537,0.1243,0.8757,0.1145,0.0098
+cheap,naive_bayes,oversampling,forme fruste,590,0.7525,0.6763,0.2475,0.0763
+cheap,naive_bayes,oversampling,keratoconus,244,0.5369,0.3566,0.1803,0.4631
+cheap,knn,baseline,normal,1537,0.0228,0.9772,0.0189,0.0039
+cheap,knn,baseline,forme fruste,590,0.8322,0.8068,0.1678,0.0254
+cheap,knn,baseline,keratoconus,244,0.6148,0.3975,0.2172,0.3852
+cheap,knn,oversampling,normal,1537,0.2655,0.7345,0.2251,0.0403
+cheap,knn,oversampling,forme fruste,590,0.539,0.3797,0.461,0.1593
+cheap,knn,oversampling,keratoconus,244,0.3361,0.123,0.2131,0.6639
+cheap_medium,logistic_regression,baseline,normal,1537,0.0507,0.9493,0.0449,0.0059
+cheap_medium,logistic_regression,baseline,forme fruste,590,0.7203,0.6593,0.2797,0.061
+cheap_medium,logistic_regression,baseline,keratoconus,244,0.5,0.2213,0.2787,0.5
+cheap_medium,logistic_regression,class_weighting,normal,1537,0.2154,0.7846,0.1978,0.0176
+cheap_medium,logistic_regression,class_weighting,forme fruste,590,0.4644,0.3288,0.5356,0.1356
+cheap_medium,logistic_regression,class_weighting,keratoconus,244,0.3074,0.0902,0.2172,0.6926
+cheap_medium,logistic_regression,oversampling,normal,1537,0.2193,0.7807,0.1997,0.0195
+cheap_medium,logistic_regression,oversampling,forme fruste,590,0.4559,0.3288,0.5441,0.1271
+cheap_medium,logistic_regression,oversampling,keratoconus,244,0.3361,0.0902,0.2459,0.6639
+cheap_medium,naive_bayes,baseline,normal,1537,0.0351,0.9649,0.0299,0.0052
+cheap_medium,naive_bayes,baseline,forme fruste,590,0.8339,0.7983,0.1661,0.0356
+cheap_medium,naive_bayes,baseline,keratoconus,244,0.6475,0.3197,0.3279,0.3525
+cheap_medium,naive_bayes,class_weighting,normal,1537,0.0605,0.9395,0.054,0.0065
+cheap_medium,naive_bayes,class_weighting,forme fruste,590,0.7339,0.6966,0.2661,0.0373
+cheap_medium,naive_bayes,class_weighting,keratoconus,244,0.6189,0.2664,0.3525,0.3811
+cheap_medium,naive_bayes,oversampling,normal,1537,0.0579,0.9421,0.052,0.0059
+cheap_medium,naive_bayes,oversampling,forme fruste,590,0.7525,0.7169,0.2475,0.0356
+cheap_medium,naive_bayes,oversampling,keratoconus,244,0.6475,0.2951,0.3525,0.3525
+cheap_medium,knn,baseline,normal,1537,0.0267,0.9733,0.0221,0.0046
+cheap_medium,knn,baseline,forme fruste,590,0.8763,0.822,0.1237,0.0542
+cheap_medium,knn,baseline,keratoconus,244,0.5246,0.3074,0.2172,0.4754
+cheap_medium,knn,oversampling,normal,1537,0.1965,0.8035,0.1659,0.0306
+cheap_medium,knn,oversampling,forme fruste,590,0.5695,0.4068,0.4305,0.1627
+cheap_medium,knn,oversampling,keratoconus,244,0.3279,0.1107,0.2172,0.6721

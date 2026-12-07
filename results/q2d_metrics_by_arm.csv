@@ -1,0 +1,17 @@
+set,model,arm,accuracy,macro_f1,kc_f2,roc_auc_ovr_macro,recall_normal,recall_forme fruste,recall_keratoconus
+cheap,logistic_regression,baseline,0.7005,0.4933,0.3305,0.7684,0.974,0.1576,0.291
+cheap,logistic_regression,class_weighting,0.6508,0.5729,0.5699,0.7659,0.7411,0.4373,0.5984
+cheap,logistic_regression,oversampling,0.6504,0.5753,0.5738,0.7663,0.7358,0.4475,0.6025
+cheap,naive_bayes,baseline,0.7018,0.5032,0.4048,0.7116,0.9805,0.1169,0.3607
+cheap,naive_bayes,class_weighting,0.6774,0.5563,0.518,0.7076,0.8666,0.2593,0.4959
+cheap,naive_bayes,oversampling,0.6769,0.5488,0.4917,0.7069,0.8757,0.2475,0.4631
+cheap,knn,baseline,0.7149,0.5374,0.4308,0.8003,0.9772,0.1678,0.3852
+cheap,knn,oversampling,0.6592,0.5938,0.626,0.7797,0.7345,0.461,0.6639
+cheap_medium,logistic_regression,baseline,0.7364,0.604,0.5337,0.8356,0.9493,0.2797,0.5
+cheap_medium,logistic_regression,class_weighting,0.7132,0.6552,0.6749,0.8321,0.7846,0.5356,0.6926
+cheap_medium,logistic_regression,oversampling,0.7098,0.6497,0.6516,0.8292,0.7807,0.5441,0.6639
+cheap_medium,naive_bayes,baseline,0.7031,0.517,0.3941,0.7956,0.9649,0.1661,0.3525
+cheap_medium,naive_bayes,class_weighting,0.7145,0.5608,0.4223,0.7961,0.9395,0.2661,0.3811
+cheap_medium,naive_bayes,oversampling,0.7086,0.5446,0.3938,0.7906,0.9421,0.2475,0.3525
+cheap_medium,knn,baseline,0.7107,0.5363,0.5128,0.8206,0.9733,0.1237,0.4754
+cheap_medium,knn,oversampling,0.6972,0.6163,0.6391,0.8033,0.8035,0.4305,0.6721

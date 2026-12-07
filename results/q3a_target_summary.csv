@@ -1,0 +1,14 @@
+,value
+n_eyes,2371.0
+n_missing,0.0
+mean,0.108
+std,0.57
+min,-0.537
+q25,-0.177
+median,-0.078
+q75,0.092
+max,4.507
+skewness,2.954
+n_above_q3_plus_3iqr,204.0
+n_below_q1_minus_3iqr,0.0
+high_region_threshold,0.8

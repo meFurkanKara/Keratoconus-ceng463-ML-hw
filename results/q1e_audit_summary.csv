@@ -1,0 +1,18 @@
+stage,check_or_action,set,finding,action,when
+Description,Sample size and features,both,3162 eyes; cheap: 7 | cheap_medium: 130 input features,-,-
+Description,Class distribution (esi_post_class),both,normal: 2050 (64.8%); forme fruste: 787 (24.9%); keratoconus: 325 (10.3%),Stratified split and stratified CV,Split
+Audit,Missing values (NaN) in raw features,both,cheap: 0 | cheap_medium: 0,None needed,-
+Audit,Duplicate rows (identical features),both,cheap: 0 | cheap_medium: 0; conflicting-label groups: cheap: 0 | cheap_medium: 0,"Kept, reported only",-
+Audit,Columns containing zeros,both,cheap: 2 | cheap_medium: 55 columns,Classified by meaning (real value / impossible / no cone region),Before split (rule)
+Audit,"Extreme values (|z| > 3, full data, descriptive)",both,"cheap: 320 values, 84.1% in keratoconus | cheap_medium: 5873 values, 73.6% in keratoconus",Kept; RobustScaler and tree models instead of removal or clipping,Inside pipeline
+Rule-based cleaning,Impossible 0 D keratometry at 6 mm,cheap_medium,4 values,Set to NaN,Before split (rule)
+Rule-based cleaning,Cone-region zeros (no cone region detected),cheap_medium,1184 eyes,New 0/1 column cone_region_detected; radii set to NaN; Area kept,Before split (rule)
+Rule-based cleaning,"Derived keratometry columns (Ks, Kf, Kf axis)",both,cheap: 3 | cheap_medium: 9 columns,"Dropped (AvgK, CYL, Ks axis kept)",Before split (rule)
+Rule-based cleaning,Angle columns,both,180° period: cheap: 1 | cheap_medium: 5; 360° period: cheap: 0 | cheap_medium: 8,Replaced by sin/cos of the angle on its own period,Before split (rule)
+Rule-based cleaning,Final feature set,both,cheap: 5 | cheap_medium: 135 features; NaN: cheap: 0 | cheap_medium: 2370,-,-
+Split,Stratified train/test split (seed fixed),both,train: 2371 | test: 791 eyes,"Test set locked until Q5.e, removed from memory",Split
+Split,Stratified 10-fold CV inside train,both,237-238 eyes per validation fold,Out-of-fold predictions used as validation,Split
+Pipeline,Median imputation,both,All model families,Fitted on each training fold only,Inside pipeline
+Pipeline,RobustScaler,both,Logistic regression and k-NN only,Fitted on each training fold only,Inside pipeline
+Pipeline,Binary indicator,cheap_medium,cone_region_detected,Passed through unscaled,Inside pipeline
+Leakage control,Controlled leakage demonstration (Q1.d),cheap_medium,See Q1.d tables,Invalid procedure used for demonstration only,-

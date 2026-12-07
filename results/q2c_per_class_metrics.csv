@@ -1,0 +1,25 @@
+set,model,class,precision,recall,f1,support,roc_auc_ovr,pr_auc_ovr
+cheap,dummy_majority,normal,0.6482,1.0,0.7866,1537,0.5,0.6482
+cheap,dummy_majority,forme fruste,0.0,0.0,0.0,590,0.5,0.2488
+cheap,dummy_majority,keratoconus,0.0,0.0,0.0,244,0.5,0.1029
+cheap,logistic_regression,normal,0.7258,0.9558,0.825,1537,0.7624,0.822
+cheap,logistic_regression,forme fruste,0.4435,0.1729,0.2488,590,0.69,0.3905
+cheap,logistic_regression,keratoconus,0.6581,0.3156,0.4266,244,0.8003,0.4798
+cheap,naive_bayes,normal,0.7129,0.9694,0.8216,1537,0.7123,0.7912
+cheap,naive_bayes,forme fruste,0.5179,0.1475,0.2296,590,0.6309,0.3652
+cheap,naive_bayes,keratoconus,0.7876,0.3648,0.4986,244,0.8423,0.5783
+cheap,knn,normal,0.7326,0.961,0.8314,1537,0.7985,0.8559
+cheap,knn,forme fruste,0.5304,0.2068,0.2976,590,0.7121,0.439
+cheap,knn,keratoconus,0.768,0.3934,0.5203,244,0.8705,0.6433
+cheap_medium,dummy_majority,normal,0.6482,1.0,0.7866,1537,0.5,0.6482
+cheap_medium,dummy_majority,forme fruste,0.0,0.0,0.0,590,0.5,0.2488
+cheap_medium,dummy_majority,keratoconus,0.0,0.0,0.0,244,0.5,0.1029
+cheap_medium,logistic_regression,normal,0.7799,0.9245,0.8461,1537,0.8169,0.8804
+cheap_medium,logistic_regression,forme fruste,0.5286,0.3288,0.4054,590,0.7264,0.4436
+cheap_medium,logistic_regression,keratoconus,0.6923,0.5164,0.5915,244,0.887,0.6252
+cheap_medium,naive_bayes,normal,0.7339,0.9584,0.8313,1537,0.7693,0.8176
+cheap_medium,naive_bayes,forme fruste,0.4228,0.1763,0.2488,590,0.6638,0.3795
+cheap_medium,naive_bayes,keratoconus,0.7288,0.3525,0.4751,244,0.8474,0.5708
+cheap_medium,knn,normal,0.7291,0.972,0.8332,1537,0.8211,0.8805
+cheap_medium,knn,forme fruste,0.4639,0.1305,0.2037,590,0.7281,0.4353
+cheap_medium,knn,keratoconus,0.75,0.4795,0.585,244,0.9065,0.6557

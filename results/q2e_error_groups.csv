@@ -1,0 +1,21 @@
+row,idEye,group,p_keratoconus,kmeans_cluster,rule_label
+1372,1347OD(Right),normal->keratoconus,0.773,1,high AvgK.0mm.
+1883,736OS(Left),normal->keratoconus,0.715,0,high Asymmetry
+2249,429OD(Right),normal->keratoconus,0.713,1,high AvgK
+508,174OS(Left),normal->keratoconus,0.704,0,high Asymmetry
+253,5OS(Left),normal->keratoconus,0.656,1,high AvgK
+1135,1032OD(Right),normal->keratoconus,0.588,0,high CYL.0mm.
+1403,1494OD(Right),normal->keratoconus,0.549,0,high CYL.6mm.
+2056,709OD(Right),forme fruste->keratoconus,0.831,0,high Asymmetry.1
+2126,1176OD(Right),forme fruste->keratoconus,0.779,0,high Asymmetry
+769,558OS(Left),forme fruste->keratoconus,0.754,1,high ApexK
+867,249OD(Right),forme fruste->keratoconus,0.752,0,high AvgK
+2311,1051OD(Right),forme fruste->keratoconus,0.749,0,high Asymmetry
+1723,1131OS(Left),forme fruste->keratoconus,0.724,0,high Asymmetry
+53,1081OD(Right),forme fruste->keratoconus,0.717,1,high AvgK.0mm.
+206,1289OD(Right),forme fruste->keratoconus,0.688,0,high Asymmetry
+176,68OS(Left),forme fruste->keratoconus,0.67,1,high AvgK.0mm.
+46,1562OD(Right),forme fruste->keratoconus,0.666,1,high Asymmetry
+332,1131OD(Right),forme fruste->keratoconus,0.643,0,high AvgK
+476,1146OS(Left),forme fruste->keratoconus,0.637,0,low AvgK.6mm.
+727,504OD(Right),forme fruste->keratoconus,0.629,0,high CYL.6mm.
