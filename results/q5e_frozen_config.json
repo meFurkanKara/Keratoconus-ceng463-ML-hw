@@ -1,0 +1,76 @@
+{
+  "frozen_at": "2026-12-07T03:42:16",
+  "seed": 156,
+  "candidates": {
+    "gradient_boosting|cheap_medium": {
+      "set": "cheap_medium",
+      "family": "gradient_boosting",
+      "settings": {
+        "learning_rate": "0.05",
+        "balanced": "False",
+        "n_estimators": "50"
+      }
+    },
+    "random_forest|cheap_medium": {
+      "set": "cheap_medium",
+      "family": "random_forest",
+      "settings": {
+        "class_weight": "None",
+        "max_depth": "4",
+        "max_features": "0.6"
+      }
+    },
+    "logistic_regression|cheap_medium": {
+      "set": "cheap_medium",
+      "family": "logistic_regression",
+      "settings": {
+        "model__C": "0.01",
+        "model__class_weight": "None"
+      }
+    },
+    "knn|cheap": {
+      "set": "cheap",
+      "family": "knn",
+      "settings": {
+        "model__n_neighbors": "49",
+        "model__weights": "uniform",
+        "pca": "passthrough"
+      }
+    }
+  },
+  "selection_rule": "Select the final candidate with the highest total score in the Q5.d multi-criteria table (min-max normalised criteria, main weights {'performance': 0.4, 'robustness': 0.2, 'interpretability': 0.15, 'cost': 0.1, 'complexity': 0.15}). Robustness enters through its weight, not as a separate threshold.",
+  "weights": {
+    "performance": 0.4,
+    "robustness": 0.2,
+    "interpretability": 0.15,
+    "cost": 0.1,
+    "complexity": 0.15
+  },
+  "selected_model": "logistic_regression|cheap_medium",
+  "rule_table": [
+    {
+      "candidate": "logistic_regression|cheap_medium",
+      "performance": 0.6761,
+      "robustness": 0.667,
+      "total": 0.5118
+    },
+    {
+      "candidate": "random_forest|cheap_medium",
+      "performance": 0.7084,
+      "robustness": 0.6716,
+      "total": 0.5062
+    },
+    {
+      "candidate": "gradient_boosting|cheap_medium",
+      "performance": 0.7285,
+      "robustness": 0.5363,
+      "total": 0.4496
+    },
+    {
+      "candidate": "knn|cheap",
+      "performance": 0.6649,
+      "robustness": 0.5746,
+      "total": 0.3651
+    }
+  ]
+}

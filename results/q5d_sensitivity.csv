@@ -1,0 +1,12 @@
+scenario,performance,robustness,interpretability,cost,complexity,winner,winner_margin,winner_changes
+main weights,0.4,0.2,0.15,0.1,0.15,logistic_regression|cheap_medium,0.0056,False
+performance x0.5,0.25,0.25,0.187,0.125,0.187,logistic_regression|cheap_medium,0.134,False
+performance x1.5,0.5,0.167,0.125,0.083,0.125,gradient_boosting|cheap_medium,0.0055,True
+robustness x0.5,0.444,0.111,0.167,0.111,0.167,gradient_boosting|cheap_medium,0.0383,True
+robustness x1.5,0.364,0.273,0.136,0.091,0.136,logistic_regression|cheap_medium,0.002,False
+interpretability x0.5,0.432,0.216,0.081,0.108,0.162,random_forest|cheap_medium,0.0612,True
+interpretability x1.5,0.372,0.186,0.209,0.093,0.14,logistic_regression|cheap_medium,0.0749,False
+cost x0.5,0.421,0.211,0.158,0.053,0.158,random_forest|cheap_medium,0.0286,True
+cost x1.5,0.381,0.19,0.143,0.143,0.143,logistic_regression|cheap_medium,0.0365,False
+complexity x0.5,0.432,0.216,0.162,0.108,0.081,logistic_regression|cheap_medium,0.006,False
+complexity x1.5,0.372,0.186,0.14,0.093,0.209,logistic_regression|cheap_medium,0.0052,False

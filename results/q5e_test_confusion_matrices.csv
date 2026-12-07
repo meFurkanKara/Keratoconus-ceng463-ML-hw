@@ -1,0 +1,37 @@
+candidate,true,predicted,count
+gradient_boosting|cheap_medium,normal,normal,477
+gradient_boosting|cheap_medium,normal,forme fruste,32
+gradient_boosting|cheap_medium,normal,keratoconus,4
+gradient_boosting|cheap_medium,forme fruste,normal,122
+gradient_boosting|cheap_medium,forme fruste,forme fruste,60
+gradient_boosting|cheap_medium,forme fruste,keratoconus,15
+gradient_boosting|cheap_medium,keratoconus,normal,8
+gradient_boosting|cheap_medium,keratoconus,forme fruste,21
+gradient_boosting|cheap_medium,keratoconus,keratoconus,52
+random_forest|cheap_medium,normal,normal,481
+random_forest|cheap_medium,normal,forme fruste,27
+random_forest|cheap_medium,normal,keratoconus,5
+random_forest|cheap_medium,forme fruste,normal,128
+random_forest|cheap_medium,forme fruste,forme fruste,54
+random_forest|cheap_medium,forme fruste,keratoconus,15
+random_forest|cheap_medium,keratoconus,normal,9
+random_forest|cheap_medium,keratoconus,forme fruste,22
+random_forest|cheap_medium,keratoconus,keratoconus,50
+logistic_regression|cheap_medium,normal,normal,488
+logistic_regression|cheap_medium,normal,forme fruste,24
+logistic_regression|cheap_medium,normal,keratoconus,1
+logistic_regression|cheap_medium,forme fruste,normal,137
+logistic_regression|cheap_medium,forme fruste,forme fruste,50
+logistic_regression|cheap_medium,forme fruste,keratoconus,10
+logistic_regression|cheap_medium,keratoconus,normal,12
+logistic_regression|cheap_medium,keratoconus,forme fruste,27
+logistic_regression|cheap_medium,keratoconus,keratoconus,42
+knn|cheap,normal,normal,499
+knn|cheap,normal,forme fruste,11
+knn|cheap,normal,keratoconus,3
+knn|cheap,forme fruste,normal,164
+knn|cheap,forme fruste,forme fruste,27
+knn|cheap,forme fruste,keratoconus,6
+knn|cheap,keratoconus,normal,18
+knn|cheap,keratoconus,forme fruste,27
+knn|cheap,keratoconus,keratoconus,36

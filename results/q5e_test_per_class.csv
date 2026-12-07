@@ -1,0 +1,13 @@
+candidate,class,precision,recall,f1,support
+gradient_boosting|cheap_medium,normal,0.7858,0.9298,0.8518,513
+gradient_boosting|cheap_medium,forme fruste,0.531,0.3046,0.3871,197
+gradient_boosting|cheap_medium,keratoconus,0.7324,0.642,0.6842,81
+random_forest|cheap_medium,normal,0.7783,0.9376,0.8506,513
+random_forest|cheap_medium,forme fruste,0.5243,0.2741,0.36,197
+random_forest|cheap_medium,keratoconus,0.7143,0.6173,0.6623,81
+logistic_regression|cheap_medium,normal,0.7661,0.9513,0.8487,513
+logistic_regression|cheap_medium,forme fruste,0.495,0.2538,0.3356,197
+logistic_regression|cheap_medium,keratoconus,0.7925,0.5185,0.6269,81
+knn|cheap,normal,0.7327,0.9727,0.8358,513
+knn|cheap,forme fruste,0.4154,0.1371,0.2061,197
+knn|cheap,keratoconus,0.8,0.4444,0.5714,81

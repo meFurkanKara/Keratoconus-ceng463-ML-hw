@@ -1,0 +1,2 @@
+model_A,model_B,metric,sampling_unit,n_eyes,n_resamples,ci_method,observed_difference,ci95_low,ci95_high,share_of_resamples_A_better
+gradient_boosting|cheap_medium,random_forest|cheap_medium,keratoconus F0.5 (A - B),"eye (eyes treated as independent, as in the split)",2371,10000,percentile,0.0218,-0.004,0.0482,0.9513

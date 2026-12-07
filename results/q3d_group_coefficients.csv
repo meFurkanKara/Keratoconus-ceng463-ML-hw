@@ -1,0 +1,16 @@
+set,group,feature,ols_filtered,ridge,lasso
+cheap,corneal power (zones),AvgK,0.1606,0.1376,0.1374
+cheap,astigmatism (zones),CYL,0.0956,0.0944,0.0904
+cheap,ALL,non-zero coefficients,5.0,5.0,3.0
+cheap_medium,corneal power (zones),AvgK,0.0189,0.0013,0.0
+cheap_medium,corneal power (zones),AvgK.0mm.,,-0.0145,0.0
+cheap_medium,corneal power (zones),AvgK.6mm.,,0.0025,0.0
+cheap_medium,corneal power (zones),ApexK,,-0.0097,0.0
+cheap_medium,corneal power (zones),K.Max..8mm.,-0.0364,0.0009,0.0
+cheap_medium,corneal power (zones),K.Max..10mm.,,0.0035,0.0
+cheap_medium,astigmatism (zones),CYL,0.0231,0.0154,0.0
+cheap_medium,astigmatism (zones),CYL.0mm.,,-0.0389,-0.0178
+cheap_medium,astigmatism (zones),CYL.6mm.,0.0062,0.0058,0.0
+cheap_medium,astigmatism (zones),Regular,,-0.005,-0.0
+cheap_medium,astigmatism (zones),Regular.1,,0.0083,0.0
+cheap_medium,ALL,non-zero coefficients,81.0,135.0,19.0

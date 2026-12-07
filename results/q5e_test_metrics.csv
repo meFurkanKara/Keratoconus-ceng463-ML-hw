@@ -1,0 +1,5 @@
+candidate,selected_by_frozen_rule,kc_f05,accuracy,macro_f1,kc_f2,roc_auc_ovr_macro,pr_auc_ovr_macro,kc_f05_ci_low,kc_f05_ci_high,accuracy_ci_low,accuracy_ci_high,macro_f1_ci_low,macro_f1_ci_high
+gradient_boosting|cheap_medium,False,0.7123,0.7446,0.641,0.6582,0.8509,0.7218,0.6187,0.7957,0.7143,0.7762,0.5978,0.6828
+random_forest|cheap_medium,False,0.6925,0.7396,0.6243,0.6345,0.8406,0.7059,0.5952,0.7781,0.7092,0.7699,0.5815,0.6657
+logistic_regression|cheap_medium,True,0.7167,0.7332,0.6037,0.557,0.8196,0.6652,0.6154,0.8015,0.7029,0.7649,0.5588,0.646
+knn|cheap,False,0.6897,0.7105,0.5378,0.4878,0.7988,0.6484,0.5769,0.7812,0.6789,0.7421,0.4919,0.5811

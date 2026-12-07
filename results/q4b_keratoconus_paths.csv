@@ -1,0 +1,4 @@
+leaf,depth,rule,n_normal,n_forme fruste,n_keratoconus
+13,3,HOAs.S3456. > 0.618 AND S35.coma.like. > 0.984 AND ACCP <= 52.015 -> keratoconus,13,51,101
+14,3,HOAs.S3456. > 0.618 AND S35.coma.like. > 0.984 AND ACCP > 52.015 -> keratoconus,0,0,37
+11,3,HOAs.S3456. > 0.618 AND S35.coma.like. <= 0.984 AND Apex > 698.000 -> keratoconus,0,4,21

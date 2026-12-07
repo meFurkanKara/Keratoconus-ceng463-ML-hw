@@ -1,0 +1,7 @@
+set,family,mean_kc_f05,std_kc_f05,mean_macro_f1,mean_accuracy
+cheap,logistic_regression,0.5555,0.0995,0.4906,0.7005
+cheap,naive_bayes,0.6405,0.0984,0.5021,0.7018
+cheap,knn,0.6649,0.0976,0.5361,0.7149
+cheap_medium,logistic_regression,0.6761,0.0895,0.6042,0.7364
+cheap_medium,naive_bayes,0.6122,0.0688,0.5154,0.7031
+cheap_medium,knn,0.6723,0.0911,0.5349,0.7107

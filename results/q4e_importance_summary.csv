@@ -1,0 +1,9 @@
+set,family,spearman_builtin_vs_perm_auc,spearman_builtin_vs_perm_f05,spearman_perm_auc_vs_perm_f05,top5_builtin,top5_perm_auc,top5_perm_f05
+cheap,decision_tree,0.872,0.895,0.975,"Apex, AvgK, CYL, Ks.Axis_sin, Ks.Axis_cos","Apex, CYL, AvgK, Ks.Axis_cos, Ks.Axis_sin","Apex, CYL, AvgK, Ks.Axis_sin, Ks.Axis_cos"
+cheap,random_forest,0.9,0.9,0.8,"Apex, AvgK, CYL, Ks.Axis_cos, Ks.Axis_sin","Apex, CYL, AvgK, Ks.Axis_cos, Ks.Axis_sin","Apex, AvgK, CYL, Ks.Axis_sin, Ks.Axis_cos"
+cheap,adaboost,0.9,0.8,0.9,"Apex, AvgK, CYL, Ks.Axis_cos, Ks.Axis_sin","Apex, CYL, AvgK, Ks.Axis_cos, Ks.Axis_sin","Apex, CYL, AvgK, Ks.Axis_sin, Ks.Axis_cos"
+cheap,gradient_boosting,0.9,1.0,0.9,"Apex, AvgK, CYL, Ks.Axis_cos, Ks.Axis_sin","Apex, CYL, AvgK, Ks.Axis_cos, Ks.Axis_sin","Apex, AvgK, CYL, Ks.Axis_cos, Ks.Axis_sin"
+cheap_medium,decision_tree,0.649,0.495,0.638,"HOAs.S3456., Steepest, Apex, S35.coma.like., Asymmetry.1","HOAs.S3456., S35.coma.like., Apex, Steepest, Asymmetry.1","HOAs.S3456., S35.coma.like., Apex, RMS_E.5mm., OSI.6mm."
+cheap_medium,random_forest,0.161,0.13,0.018,"Steepest, Apex, HOAs.S3456., HOAs.S3456..1, S35.coma.like..1","Apex, S35.coma.like..1, HOAs.S3456., Steepest, HOAs.S3456..1","Apex, S35.coma.like., HOAs.S3456..1, HOAs.S3456., OSI.4mm."
+cheap_medium,adaboost,0.27,0.561,0.152,"HOAs.S3456..1, Apex, Steepest, HOAs.S3456., S35.coma.like..1","Apex, Steepest, HOAs.S3456., S35.coma.like., Asymmetry.1","S35.coma.like., Apex, HOAs.S3456., RMS_E.5mm., OSI.5mm."
+cheap_medium,gradient_boosting,0.24,0.038,-0.067,"Apex, Steepest, S35.coma.like., S35.coma.like..1, HOAs.S3456..1","Apex, coma, S35.coma.like..1, Highest.0mm.5mm., Y.12","Apex, Steepest, SA.C40..1, Y.9, CSI"

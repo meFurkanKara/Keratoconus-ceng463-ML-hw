@@ -1,0 +1,5 @@
+candidate,performance,robustness,model_type_order,fit_time_s,predict_time_s_per_1000,device_level,performance_score,robustness_score,interpretability_score,cost_score,complexity_score,total
+logistic_regression|cheap_medium,0.6761,0.667,1,0.2132,0.0061,2,0.1759,0.9665,1.0,0.981,0.0,0.5118
+random_forest|cheap_medium,0.7084,0.6716,3,1.9023,0.077,2,0.6842,1.0,0.0,0.3254,0.0,0.5062
+gradient_boosting|cheap_medium,0.7285,0.5363,3,5.436,0.0067,2,1.0,0.0,0.0,0.4958,0.0,0.4496
+knn|cheap,0.6649,0.5746,2,0.0067,0.0295,1,0.0,0.2831,0.5,0.8352,1.0,0.3651

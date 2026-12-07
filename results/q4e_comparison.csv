@@ -1,0 +1,11 @@
+set,model,macro_f1_pooled,macro_f1_fold_mean,macro_f1_fold_std,accuracy_pooled,kc_f05_pooled,fit_time_s,predict_time_s_per_1000
+cheap,decision_tree,0.5869,0.5855,0.0624,0.7107,0.6337,0.0059,0.0019
+cheap,random_forest,0.5505,0.5495,0.0436,0.7136,0.6792,0.4096,0.0483
+cheap,adaboost,0.6059,0.6052,0.057,0.7233,0.6761,0.033,0.0032
+cheap,gradient_boosting,0.5907,0.5903,0.0478,0.7199,0.6433,0.0677,0.003
+cheap,knn (reference),0.5374,0.5361,0.0515,0.7149,0.6676,0.0067,0.0295
+cheap_medium,decision_tree,0.6224,0.6214,0.0273,0.7284,0.6698,0.0795,0.0047
+cheap_medium,random_forest,0.642,0.6422,0.0277,0.7448,0.7031,1.9023,0.077
+cheap_medium,adaboost,0.6408,0.6406,0.0362,0.7427,0.6955,0.5099,0.0064
+cheap_medium,gradient_boosting,0.6663,0.666,0.0224,0.7592,0.7249,5.436,0.0067
+cheap_medium,logistic_regression (reference),0.604,0.6042,0.0338,0.7364,0.6689,0.2132,0.0061

@@ -1,0 +1,9 @@
+set,family,settings,mean_kc_f05,std_kc_f05,mean_macro_f1
+cheap,decision_tree,"{'class_weight': None, 'criterion': 'gini', 'max_depth': 3, 'min_samples_leaf': 50, 'min_samples_split': 2}",0.6362,0.1236,0.5855
+cheap,random_forest,"{'class_weight': None, 'max_depth': 4, 'max_features': 'sqrt'}",0.6786,0.0797,0.5495
+cheap,adaboost,"{'base_depth': 3, 'learning_rate': 0.5, 'balanced': False, 'n_estimators': 10}",0.6744,0.1108,0.6052
+cheap,gradient_boosting,"{'learning_rate': 0.3, 'balanced': False, 'n_estimators': 10}",0.6455,0.1013,0.5903
+cheap_medium,decision_tree,"{'class_weight': None, 'criterion': 'entropy', 'max_depth': 3, 'min_samples_leaf': 1, 'min_samples_split': 2}",0.6714,0.0431,0.6214
+cheap_medium,random_forest,"{'class_weight': None, 'max_depth': 4, 'max_features': 0.6}",0.7084,0.0914,0.6422
+cheap_medium,adaboost,"{'base_depth': 3, 'learning_rate': 0.05, 'balanced': False, 'n_estimators': 10}",0.7,0.0708,0.6406
+cheap_medium,gradient_boosting,"{'learning_rate': 0.05, 'balanced': False, 'n_estimators': 50}",0.7285,0.0591,0.666

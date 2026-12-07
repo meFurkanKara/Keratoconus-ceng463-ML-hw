@@ -1,0 +1,15 @@
+set,family,fit_time_s_mean,fit_time_s_std,predict_time_s_per_1000_mean,predict_time_s_per_1000_std
+cheap,logistic_regression,0.00918,0.00053,0.00238,0.0003
+cheap,naive_bayes,0.00417,0.00025,0.00192,0.00012
+cheap,knn,0.00666,0.00043,0.02952,0.00032
+cheap,decision_tree,0.00593,0.00036,0.00194,0.00011
+cheap,random_forest,0.40957,0.00516,0.04828,0.00093
+cheap,adaboost,0.03303,0.00072,0.00315,4e-05
+cheap,gradient_boosting,0.06766,0.00109,0.003,7e-05
+cheap_medium,logistic_regression,0.21323,0.00137,0.00614,0.00032
+cheap_medium,naive_bayes,0.02793,0.00036,0.00578,0.00016
+cheap_medium,knn,0.11262,0.00447,0.03267,0.00092
+cheap_medium,decision_tree,0.07946,0.00181,0.00467,8e-05
+cheap_medium,random_forest,1.90233,0.13147,0.07705,0.00669
+cheap_medium,adaboost,0.50993,0.04844,0.00642,0.00027
+cheap_medium,gradient_boosting,5.43602,0.06903,0.00674,0.0003

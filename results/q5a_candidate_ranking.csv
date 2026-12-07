@@ -1,0 +1,15 @@
+candidate,family,set,cv_kc_f05,cv_macro_f1,final_candidate
+gradient_boosting|cheap_medium,gradient_boosting,cheap_medium,0.7285,0.666,True
+random_forest|cheap_medium,random_forest,cheap_medium,0.7084,0.6422,True
+adaboost|cheap_medium,adaboost,cheap_medium,0.7,0.6406,False
+random_forest|cheap,random_forest,cheap,0.6786,0.5495,False
+logistic_regression|cheap_medium,logistic_regression,cheap_medium,0.6761,0.6042,True
+adaboost|cheap,adaboost,cheap,0.6744,0.6052,False
+knn|cheap_medium,knn,cheap_medium,0.6723,0.5349,False
+decision_tree|cheap_medium,decision_tree,cheap_medium,0.6714,0.6214,False
+knn|cheap,knn,cheap,0.6649,0.5361,True
+gradient_boosting|cheap,gradient_boosting,cheap,0.6455,0.5903,False
+naive_bayes|cheap,naive_bayes,cheap,0.6405,0.5021,False
+decision_tree|cheap,decision_tree,cheap,0.6362,0.5855,False
+naive_bayes|cheap_medium,naive_bayes,cheap_medium,0.6122,0.5154,False
+logistic_regression|cheap,logistic_regression,cheap,0.5555,0.4906,False

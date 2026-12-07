@@ -1,0 +1,7 @@
+,kc_f05,kc_f05,macro_f1,macro_f1,accuracy,accuracy
+,mean,std,mean,std,mean,std
+candidate,,,,,,
+gradient_boosting|cheap_medium,0.7285,0.0591,0.666,0.0224,0.7592,0.0203
+random_forest|cheap_medium,0.7084,0.0914,0.6422,0.0277,0.7448,0.0155
+logistic_regression|cheap_medium,0.6761,0.0895,0.6042,0.0338,0.7364,0.0246
+knn|cheap,0.6649,0.0976,0.5361,0.0515,0.7149,0.0224

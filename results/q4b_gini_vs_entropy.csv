@@ -1,0 +1,5 @@
+set,criterion,best_mean_kc_f05,best_settings,1se_mean_kc_f05,1se_settings
+cheap,gini,0.6513,"depth=6, leaf=5, split=2, cw=none",0.6362,"depth=3, leaf=50, split=2, cw=none"
+cheap,entropy,0.624,"depth=6, leaf=10, split=50, cw=none",0.6187,"depth=5, leaf=10, split=50, cw=none"
+cheap_medium,gini,0.6667,"depth=3, leaf=1, split=2, cw=none",0.6667,"depth=3, leaf=1, split=2, cw=none"
+cheap_medium,entropy,0.6714,"depth=3, leaf=1, split=2, cw=none",0.6714,"depth=3, leaf=1, split=2, cw=none"
