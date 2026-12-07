@@ -2,7 +2,7 @@
 
 Keratoconus screening from standard-device corneal measurements (Tomey CASIA SS-1000 data, Yousefi et al., PLOS ONE 2018, doi:10.1371/journal.pone.0205998).
 
-Repository: https://github.com/<to be added>
+Repository: https://github.com/meFurkanKara/Keratoconus-ceng463-ML-hw
 
 ## Environment
 - Python 3.12.3 (Linux-7.0.0-44-generic-x86_64-with-glibc2.39)
