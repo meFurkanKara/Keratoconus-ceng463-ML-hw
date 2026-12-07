@@ -1,0 +1,1221 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------- Packages ----------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{xurl}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=blue}
+\graphicspath{{figures/}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{3em}
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,frame=single,breaklines=true}
+
+% ---------------- Title ----------------
+\title{CENG 463: Machine Learning\\Take-Home Midterm Report}
+\author{Furkan Kara \\ Student ID: \texttt{310201008}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\noindent \textbf{Repository: }\url{https://github.com/meFurkanKara/Keratoconus-ceng463-ML-hw}
+
+\tableofcontents
+\newpage
+
+\FloatBarrier
+% =====================================================================
+\section{Introduction, Research Questions and Datasets}
+
+\FloatBarrier
+\subsection{Motivation and Problem Statement}
+Keratoconus is a progressive corneal ectasia: the cornea thins and bulges into a cone, which produces irregular astigmatism and loss of vision. It is diagnosed reliably with anterior-segment tomography. The labels of this study come from exactly such a device (Tomey CASIA SS-1000), which measures more than 400 values per eye. That device, however, is not part of an ordinary eye examination; a routine check-up produces keratometry readings and, in many clinics, a corneal topography. A patient whose keratoconus has not been noticed is therefore usually examined with the standard devices, not with the tomographer.
+
+This study does \textbf{not} ask how accurately keratoconus can be diagnosed; the tomographer already does that. It asks whether the measurements that ordinary clinic devices also provide are enough for a \textbf{first warning}. The intended use is a routine examination: a person comes for an eye check-up for reasons unrelated to keratoconus, the measurements taken anyway at that visit pass through the model, and an obvious case may be flagged so that the patient is sent for tomography. Sending every routine patient to the tomographer would make no sense; a cheap pre-screen in front of it could. The standard-device results are not expected to match those of the tomographer; the question is whether what remains is enough to raise a suspicion. Three consequences of this scenario shape the whole study:
+
+\begin{itemize}
+  \item \textbf{Inputs are restricted to standard-device measurements.} The data are split into a \textbf{cheap} tier (7 raw columns that a 4-in-1 pre-examination device measures) and a \textbf{cheap + medium} tier (130 raw columns that add the indices of a Placido disc topographer); both devices are standard equipment of eye clinics (Section 1.3). The expensive tomography-only measurements are kept out of the inputs, because they belong to the device whose verdict the model is trying to anticipate.
+  \item \textbf{A false alarm on a healthy eye is the more serious error.} The model is a screening aid, not a diagnosis. In a routine examination a keratoconus call on a normal eye means an unnecessary referral, an unnecessary expensive examination and a worried patient, and a tool that raises such alarms will soon be ignored. A missed eye, in contrast, is no worse off than without the screen. The main criterion throughout is therefore a precision-oriented measure, the \textbf{F0.5 score of the keratoconus class}.
+  \item \textbf{Borderline eyes are not the target.} Forme fruste is treated as an intermediate state between normal and keratoconus. The aim is to catch the clear cases in routine examinations, not the borderline ones, so a low recall for forme fruste is accepted, and a forme fruste eye called keratoconus is a much milder error than a normal eye called keratoconus. The result is not expected to have medical certainty.
+\end{itemize}
+The problem is set up as a three-class classification task (normal / forme fruste / keratoconus, derived from the device's posterior Ectasia Status Index) and, for Question 3, as a regression task on the continuous Score.Posterior index of the same eyes. Every experiment is run on both input tiers, and comparing the two tiers is part of every question: the decision at stake is not only ``which model'' but ``which measurements are needed for a usable warning''.
+
+\FloatBarrier
+\subsection{Research Questions}
+\begin{itemize}
+  \item \textbf{Main question.} Can a model that uses only standard-device measurements raise a keratoconus suspicion in a routine examination with few false alarms on healthy eyes, and how much does the topographer-level (medium) tier add over standard keratometry alone?
+  \item \textbf{RQ1 (Q1).} Can a leakage-safe pipeline and evaluation protocol be built for this data, and how large is the effect of a deliberately invalid procedure (feature selection before cross-validation)?
+  \item \textbf{RQ2 (Q2).} How do Logistic Regression, Naive Bayes and k-NN compare with a majority baseline, which measure reflects the screening aim, and what does class imbalance hide behind aggregate accuracy?
+  \item \textbf{RQ3 (Q3).} How well can the continuous severity index Score.Posterior be predicted from the same measurements, which severities are under-estimated, and how do model complexity and Ridge/Lasso regularisation behave on strongly correlated predictors?
+  \item \textbf{RQ4 (Q4).} Do tree ensembles (Random Forest, AdaBoost, Gradient Boosting) outperform the best non-tree model on the precision-oriented criterion, and are their feature-importance estimates consistent?
+  \item \textbf{RQ5 (Q5).} Which candidate should be selected when predictive performance, robustness to device drift, interpretability, cost and the device level needed are weighed together, how certain is that choice, and how does the standard-device candidate compare on unseen eyes?
+\end{itemize}
+
+\FloatBarrier
+\subsection{Classification Dataset (Questions 1, 2, 4, 5)}
+The data come from Yousefi et al. [1] and were obtained from a public copy on Kaggle [12]: corneal measurements of \textbf{3162 eyes} taken with a Tomey CASIA SS-1000 swept-source anterior-segment OCT. The identifier \texttt{idEye} encodes the patient number and the eye (e.g. 1OS(Left)); the 3162 eyes belong to 1751 patients, 1411 of whom contribute both eyes. The raw file has 448 columns. Two preparatory scripts classify the columns into identity/metadata, constant columns, near-duplicate columns (|r| $\geq$ 0.999), device scores, an expensive tier, a cheap tier and a medium tier, and write the two input files used by the notebook: \texttt{cheap.\allowbreak{}csv} (7 features) and \texttt{cheap\_\allowbreak{}medium.\allowbreak{}csv} (130 features). The expensive tier and the device scores are excluded from the features: the expensive tier by design (Section 1.1), the device scores because the targets are derived from them. Both files contain the same eyes in the same order with identical targets (checked in the notebook).
+
+\textbf{Measurement tiers and the devices behind them.} Every value in the file was measured by the same tomographer. The tiers therefore do not say which device actually took a reading; they say which is the cheapest class of device that can measure the same quantity (Table~\ref{tab:1}). After constant and near-duplicate columns were removed (|r| $\geq$ 0.999, keeping the member of each parallel group from the cheapest tier), 7 columns remain in the cheap tier, 123 in the medium tier and 223 in the expensive tier.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Measurement tiers: the cheapest device class able to measure each tier (all values in the file were measured by the CASIA SS-1000).}\label{tab:1}
+\begin{tabularx}{\textwidth}{>{\hsize=0.67\hsize}Y>{\hsize=1.50\hsize}Y>{\hsize=1.06\hsize}Yl>{\hsize=0.78\hsize}Y}
+\toprule
+\textbf{Tier} & \textbf{Device class} & \textbf{What it sees} & \textbf{Columns} & \textbf{Examples} \\
+\midrule
+Cheap & 4-in-1 pre-examination device (autorefractokeratometer + pachymeter) & the two main meridians at the centre of the anterior surface; central thickness & 7 & Topcon TRK-2P, NIDEK TONOREF III \\
+Medium & Placido disc topographer & curvature map of the whole anterior surface; no thickness, no posterior surface & 123 & Oculus Keratograph 5M, Tomey TMS-4N, CSO Antares \\
+Expensive (not used as input) & Corneal tomographer (Scheimpflug camera or anterior-segment OCT) & anterior and posterior surface, thickness map, total corneal power & 223 & Oculus Pentacam, CSO Sirius, Tomey CASIA SS-1000 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The \textbf{cheap tier} is what a 4-in-1 pre-examination device measures. Such a device combines an autorefractometer, a keratometer, a non-contact tonometer and a pachymeter in one body, e.g. Topcon TRK-2P [13] or NIDEK TONOREF III [14]. Its core member, the autorefractokeratometer at which the patient looks at the picture of a balloon at the start of an eye examination, is standard equipment in ordinary eye clinics. It measures six of the cheap columns: Ks and Kf (the refractive power of the steepest and flattest anterior meridian, D), their axes (degrees), AvgK = (Ks + Kf)/2 and the corneal astigmatism CYL = Ks $-$ Kf. The seventh column, Apex, is the central corneal thickness ($\mu$m); it needs the pachymeter function of a 4-in-1 device or a separate ultrasonic pachymeter.
+
+The \textbf{medium tier} consists of curvature-derived measurements of the whole anterior surface: topographic indices (sector differences, centre versus periphery, asymmetry, Kmax), elevation relative to the best-fit sphere, asphericity and sagittal height, Fourier analysis, corneal aberrations, best-fit-sphere radii and cone-region values. All of them can be measured by a Placido disc topographer, which projects concentric rings of light onto the cornea and computes the anterior curvature map from their distortion, e.g. Oculus Keratograph 5M, Tomey TMS-4N, CSO Antares, Medmont E300 or Alcon WaveLight Topolyzer Vario [16]. Placido topographers are found in many eye clinics. They see only the reflection of the anterior surface and give no thickness or posterior-surface data [16]; elevation values are reconstructed from curvature rather than measured directly, so placing the elevation group in the medium tier is an approximation. A topographer also measures the keratometry values but not Apex, so the 130 features of \texttt{cheap\_\allowbreak{}medium.\allowbreak{}csv} correspond in practice to \textbf{two standard clinic devices}: a Placido topographer plus the 4-in-1 pre-examination device (or a separate pachymeter).
+
+The \textbf{expensive tier} (posterior surface, total corneal power, thickness maps, thinnest point) needs a corneal tomographer: a rotating Scheimpflug camera (Oculus Pentacam), a Scheimpflug and Placido combination (CSO Sirius, Ziemer Galilei, Tomey TMS-5) or an anterior-segment OCT (Tomey CASIA SS-1000, the device of this dataset). A tomographer also measures every cheap and medium quantity, which is why a single device could produce the whole file. Both targets, ESI.Posterior and Score.Posterior, describe the posterior surface, which only a tomographer can see. The experiment therefore asks how much of the tomographer's posterior-surface verdict is carried indirectly by what the standard anterior-surface devices measure. One method difference matters for transferring the results: a classic keratometer measures only two points in the central 2.25 to 4 mm zone [15], whereas the CASIA computes the same quantities from a full surface scan. The values are equivalent but not identical, and a real standard device may have different measurement noise (Section 6.5).
+
+The classification target \texttt{esi\_\allowbreak{}post\_\allowbreak{}class} is built from ESI.Posterior: 0 = normal (ESI 0 to 4), 1 = forme fruste (5 to 29), 2 = keratoconus ($\geq$ 30). The cheap tier contains Ks, Kf (steep/flat keratometry, D), their axes, AvgK, CYL and Apex (central thickness, $\mu$m). The cheap + medium tier adds keratometry at the apex, 0 mm and 6 mm zones, Fourier decomposition (spherical, regular astigmatism, asymmetry, higher-order), irregularity indices (DSI, OSI, CSI, SAI), elevation and best-fit-sphere values, cone-region measurements and Zernike-type aberrations, i.e. what a Placido topographer provides. All features are numeric (cheap: 4 float, 3 integer; cheap + medium: 103 float, 27 integer); 13 of them are angles. There are no categorical or text variables. The class distribution is imbalanced (Table~\ref{tab:2}): keratoconus, the class the screen is meant to flag, is only 10.3\% of the eyes, so a keratoconus call is only useful if its precision is clearly above this base rate.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Class distribution of esi\_post\_class (all 3162 eyes).}\label{tab:2}
+\begin{tabular}{llll}
+\toprule
+\textbf{Class} & \textbf{ESI.Posterior range} & \textbf{Eyes} & \textbf{Share} \\
+\midrule
+0: normal & 0 to 4 & 2050 & 64.83\% \\
+1: forme fruste & 5 to 29 & 787 & 24.89\% \\
+2: keratoconus & $\geq$ 30 & 325 & 10.28\% \\
+Total &  & 3162 & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\subsection{Regression Dataset (Question 3)}
+Question 3 uses the same eyes, the same two feature tiers, the same train/test split and the same folds, with the continuous target \texttt{score\_\allowbreak{}post} (Score.Posterior). Score.Posterior has no published unit or scale, so it is treated as a unitless device index. On the 2371 training eyes it has mean 0.108, SD 0.570, median $-$0.078, range $-$0.537 to 4.507 and a strong right skew (skewness 2.95). The target is closely tied to the class label (Table~\ref{tab:3}): the three ESI classes occupy almost non-overlapping Score bands, so the regression task predicts the severity continuum behind the classes. For the screening question this is useful in its own right: it shows which severities are visible in standard measurements and whether clearly severe eyes (the ``obvious'' cases the screen should catch) are recognised as severe.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Score.Posterior by ESI class (training eyes).}\label{tab:3}
+\begin{tabular}{lllllll}
+\toprule
+\textbf{Class} & \textbf{n} & \textbf{Mean} & \textbf{SD} & \textbf{Min} & \textbf{Median} & \textbf{Max} \\
+\midrule
+normal & 1537 & $-$0.159 & 0.098 & $-$0.537 & $-$0.149 & 0.093 \\
+forme fruste & 590 & 0.216 & 0.211 & 0.001 & 0.128 & 0.772 \\
+keratoconus & 244 & 1.529 & 0.700 & 0.775 & 1.304 & 4.507 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+% =====================================================================
+\section{Data Audit, Preprocessing and Leakage Controls}
+
+\FloatBarrier
+\subsection{Dataset Audit}
+The audit was run on the raw values before any change (Table~\ref{tab:7} in Section 2.5 summarises it). The findings and the decision taken for each are:
+
+\begin{itemize}
+  \item \textbf{Missing values:} none in either file.
+  \item \textbf{Duplicates:} no two eyes have identical feature vectors in either tier, so there are no conflicting-label duplicates.
+  \item \textbf{Zeros:} 2 cheap and 55 cheap + medium columns contain zeros. They were classified by meaning rather than removed: (a) genuine zeros: coordinates, offsets and 0\textdegree{} angles; (b) \textit{impossible} zeros: 0 D keratometry at 6 mm in one eye (4 values), set to NaN; (c) \textit{structural} zeros: the cone-region columns Steepest.4, AvgRc and Area are all 0 in exactly the same 1184 eyes, meaning ``no cone region detected''. For these eyes a new indicator \texttt{cone\_\allowbreak{}region\_\allowbreak{}detected} is added, the two radii are set to NaN (a radius of 0 mm is physically impossible) and Area = 0 is kept because it is meaningful.
+  \item \textbf{Extreme values:} |z| > 3 occurs in 320 cheap values and 5873 cheap + medium values, but 84.1\% and 73.6\% of them belong to keratoconus eyes (38.2\% of keratoconus eyes have at least one extreme cheap value, versus 0.5\% of normal eyes). These are disease signal (exactly the kind of obvious deviation a screen should react to), not errors, so nothing was removed or clipped; RobustScaler and tree models are used instead.
+  \item \textbf{Derived predictors:} AvgK = (Ks + Kf)/2, CYL = Ks $-$ Kf and the Kf axis is the Ks axis $\pm$ 90\textdegree{}, in every keratometry block. Ks, Kf and the Kf axis were dropped (3 columns in cheap, 9 in cheap + medium); AvgK, CYL and the Ks axis are kept.
+  \item \textbf{Angles:} axis columns are circular (0\textdegree{} = 180\textdegree{} for astigmatic axes, 0\textdegree{} = 360\textdegree{} for directions). Each angle is replaced by its sine and cosine on its own period (180\textdegree{}: 1 cheap / 5 cheap + medium columns; 360\textdegree{}: 0 / 8 columns).
+  \item \textbf{Collinearity:} 266 pairs of cheap + medium features have |Spearman r| $\geq$ 0.90 (none in cheap); this matters for OLS, Lasso/Ridge and feature importance (Sections 5.4 and 5.9).
+\end{itemize}
+After these deterministic, row-wise rules the cheap tier has \textbf{5 features} (AvgK, CYL, Apex, Ks.Axis\_sin, Ks.Axis\_cos) and the cheap + medium tier \textbf{135 features} with 2370 NaN values (AvgK.6mm. 1, CYL.6mm. 1, Steepest.4 1184, AvgRc 1184). The rules use no labels and no statistics computed across eyes, so applying them before the split cannot leak information; the missing values are filled later inside the pipeline.
+
+\FloatBarrier
+\subsection{Splitting Strategy: Stratified vs.\ Random Sampling}
+The official partition is a \textbf{stratified 75/25 train/test split} with the global seed 156: 2371 training eyes (1537 / 590 / 244) and 791 test eyes (513 / 197 / 81). Inside the training set, a stratified 10-fold cross-validation (237 to 238 eyes per validation fold) provides every validation score of the study. The test rows are locked behind an assertion and deleted from memory until Q5.e.
+
+To quantify the benefit of stratification, the split was repeated 1000 times with seeds 156\ldots{}1155, with and without stratification, and the absolute deviation of each part's class shares from the full-data shares was recorded (Table~\ref{tab:4}, Figure~\ref{fig:1}). With random sampling the test set's worst class deviates by 1.5 percentage points on average and by up to 5.0 pp; the keratoconus share alone moves by up to 2.8 pp, i.e. up to 27\% of its 10.3\% size. Because the main criterion is the precision of keratoconus calls, such a shift would directly change the reported score. Stratified sampling keeps every deviation at 0.04 pp, the smallest possible given integer counts.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Class-proportion deviation from the full data over 1000 splits (percentage points).}\label{tab:4}
+\begin{tabularx}{\textwidth}{ll>{\hsize=1.00\hsize}Yllll}
+\toprule
+\textbf{Part} & \textbf{Method} & \textbf{Max-class dev. mean} & \textbf{SD} & \textbf{Max} & \textbf{KC dev. mean} & \textbf{KC max} \\
+\midrule
+test & random & 1.504 & 0.844 & 5.035 & 0.725 & 2.819 \\
+test & stratified & 0.038 & 0.000 & 0.038 & 0.038 & 0.038 \\
+train & random & 0.502 & 0.281 & 1.680 & 0.242 & 0.941 \\
+train & stratified & 0.013 & 0.000 & 0.013 & 0.013 & 0.013 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.89\textwidth]{fig01.png}
+\caption{Test-set class-proportion deviation of random vs stratified splits over 1000 seeds.}\label{fig:1}
+\end{figure}
+
+\textbf{When each approach can fail.} Random sampling fails for small or rare classes: a fold or test set can be left with too few keratoconus eyes, which makes per-class metrics unstable and can bias model selection. Stratification only fixes the label proportions; it does not help when (i) observations are grouped: here fellow eyes of the same patient can still fall on both sides of a split, which neither method prevents (a patient-level \texttt{StratifiedGroupKFold} would); (ii) a class has fewer members than folds; (iii) the covariate distribution differs between the sample and deployment, which is precisely the situation of a screen used on other clinics' standard devices; and (iv) the target is continuous, so Question 3 reuses the class-stratified folds, which stratify the Score indirectly because the classes are Score bands.
+
+\FloatBarrier
+\subsection{Leakage-Safe Preprocessing Pipeline}
+All data-dependent preprocessing is a step of a scikit-learn \texttt{Pipeline}, so \texttt{cross\_\allowbreak{}validate} and \texttt{GridSearchCV} refit it on the training part of every fold and only transform the validation part. The preprocessor is a \texttt{ColumnTransformer}: numeric columns go through median imputation (medians learned from the training fold) and, for scale-sensitive families only, \texttt{RobustScaler} ((x $-$ median)/IQR, learned from the training fold); the binary \texttt{cone\_\allowbreak{}region\_\allowbreak{}detected} column is passed through unscaled. RobustScaler was chosen over standardisation because the keratoconus tails would dominate means and standard deviations.
+
+\textbf{Categorical variables and text.} Neither tier contains categorical or text variables: every column is a numeric device measurement, and the only nominal-like information (angles) was converted to sin/cos by a fixed rule. Encoding and unknown categories therefore do not arise. If a categorical column were added (for example the eye side OD/OS), it would be encoded inside the same ColumnTransformer with \texttt{OneHotEncoder(handle\_\allowbreak{}unknown=\textquotedbl{}ignore\textquotedbl{})}, so that categories unseen in a training fold map to an all-zero vector instead of raising an error. No tokenisation or vectorisation is needed.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Transformations by model family (all fitted inside each training fold).}\label{tab:5}
+\begin{tabularx}{\textwidth}{>{\hsize=0.84\hsize}Y>{\hsize=0.78\hsize}Yl>{\hsize=0.76\hsize}Y>{\hsize=1.61\hsize}Y}
+\toprule
+\textbf{Model family} & \textbf{Median imputation} & \textbf{RobustScaler} & \textbf{Other} & \textbf{Reason} \\
+\midrule
+Logistic regression & yes & yes & none & L2 penalty and coefficients depend on scale \\
+k-NN & yes & yes & optional PCA after scaling & Euclidean distance is dominated by large-scale features \\
+Gaussian NB & yes & no & none & per-class, per-feature Gaussians are scale invariant \\
+Categorical NB & yes & no & quantile binning & needs discrete categories; bin edges learned per fold \\
+Trees / ensembles & yes & no & none & split thresholds are invariant to monotone transforms \\
+Dummy baseline & yes & no & none & ignores the features \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\subsection{Controlled Leakage Demonstration}
+The demonstration uses the cheap + medium tier, Logistic Regression with default settings and mutual-information \texttt{SelectKBest} for k $\in$ \{5, 10, 20, 50\}. The \textbf{VALID} procedure places the selector inside the pipeline, so it is refitted in every fold. The \textbf{INVALID (DEMONSTRATION ONLY)} procedure fits the selector once on all 2371 training eyes, including the labels of every eye that later sits in a validation fold, and then cross-validates only the model. Imputation and scaling stay inside CV in both arms, and both use the same folds, so the selection step is the only difference. The invalid arm is used nowhere else in the study.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{VALID vs INVALID feature selection (10-fold CV, mean $\pm$ SD) and paired fold-wise gap (INVALID $-$ VALID).}\label{tab:6}
+\begin{tabularx}{\textwidth}{l>{\hsize=0.83\hsize}Y>{\hsize=0.95\hsize}Y>{\hsize=0.83\hsize}Y>{\hsize=0.95\hsize}Y>{\hsize=1.43\hsize}Y}
+\toprule
+\textbf{k} & \textbf{Macro-F1 VALID} & \textbf{Macro-F1 INVALID} & \textbf{Accuracy VALID} & \textbf{Accuracy INVALID} & \textbf{Gap macro-F1 (mean $\pm$ SD)} \\
+\midrule
+5 & 0.527 $\pm$ 0.039 & 0.511 $\pm$ 0.034 & 0.703 $\pm$ 0.017 & 0.696 $\pm$ 0.019 & $-$0.017 $\pm$ 0.034 \\
+10 & 0.538 $\pm$ 0.017 & 0.530 $\pm$ 0.034 & 0.708 $\pm$ 0.013 & 0.703 $\pm$ 0.020 & $-$0.008 $\pm$ 0.026 \\
+20 & 0.546 $\pm$ 0.025 & 0.546 $\pm$ 0.018 & 0.709 $\pm$ 0.018 & 0.709 $\pm$ 0.019 & 0.000 $\pm$ 0.024 \\
+50 & 0.624 $\pm$ 0.034 & 0.620 $\pm$ 0.036 & 0.743 $\pm$ 0.029 & 0.740 $\pm$ 0.028 & $-$0.004 $\pm$ 0.019 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.70\textwidth]{fig02.png}
+\caption{Controlled leakage: macro-F1 of feature selection inside vs before cross-validation.}\label{fig:2}
+\end{figure}
+
+\textbf{Result.} On this dataset the invalid procedure produced \textit{no measurable inflation}: the paired gap is between $-$0.017 and 0.000 macro-F1, far inside the fold-to-fold SD of about 0.02 to 0.04. Selection leakage is large when there are many features and few rows, so that a supervised selector can pick columns that fit the validation labels by chance. Here there are 2371 eyes, the strong predictors are genuinely strong, and fitting the selector on 100\% instead of 90\% of the rows hardly changes which columns are chosen.
+
+\textbf{Why any apparent improvement would still be untrustworthy.} The invalid procedure lets the labels of the validation eyes decide which features the model may use, so its validation score is no longer an estimate of performance on unseen eyes; in expectation it is biased upward, and the size of that bias is unknown and dataset-dependent. That the bias happened to be negligible here can only be known because the valid procedure was also run. For a screening tool whose whole value lies in how it behaves on new patients, an estimate that may be optimistic by an unknown amount is useless, so every later question keeps all data-dependent steps inside the fold.
+
+\FloatBarrier
+\subsection{Experimental Protocol Diagram and Failure Modes}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Dataset audit and preparation summary (both tiers; ``cheap | cheap\_medium'' where they differ).}\label{tab:7}
+\begin{tabularx}{\textwidth}{>{\hsize=0.69\hsize}Y>{\hsize=0.76\hsize}Y>{\hsize=1.57\hsize}Y>{\hsize=0.98\hsize}Y}
+\toprule
+\textbf{Stage} & \textbf{Check / action} & \textbf{Finding} & \textbf{Action (when)} \\
+\midrule
+Description & Sample size and features & 3162 eyes; 7 | 130 input features & none \\
+Description & Class distribution & normal 2050 (64.8\%); forme fruste 787 (24.9\%); keratoconus 325 (10.3\%) & Stratified split and CV (split) \\
+Audit & Missing values (raw) & 0 | 0 & none needed \\
+Audit & Duplicate rows & 0 | 0; no conflicting-label groups & kept, reported only \\
+Audit & Columns containing zeros & 2 | 55 columns & classified by meaning (before split, rule) \\
+Audit & Extreme values |z| > 3 & 320 values, 84.1\% KC | 5873 values, 73.6\% KC & kept; RobustScaler and trees (pipeline) \\
+Cleaning & Impossible 0 D keratometry at 6 mm & none | 4 values (1 eye) & set to NaN (rule) \\
+Cleaning & Cone-region zeros & none | 1184 eyes & indicator added; radii NaN; Area kept (rule) \\
+Cleaning & Derived Ks, Kf, Kf axis & 3 | 9 columns & dropped (rule) \\
+Cleaning & Angle columns & 180\textdegree{}: 1 | 5; 360\textdegree{}: 0 | 8 & sin/cos on own period (rule) \\
+Cleaning & Final feature set & 5 | 135 features; NaN 0 | 2370 & none \\
+Split & Stratified train/test, seed 156 & train 2371 | test 791 eyes & test locked until Q5.e \\
+Split & Stratified 10-fold CV in train & 237 to 238 eyes per validation fold & out-of-fold predictions = validation \\
+Pipeline & Median imputation & all model families & fitted per training fold \\
+Pipeline & RobustScaler & logistic regression, k-NN & fitted per training fold \\
+Pipeline & Binary indicator & cone\_\allowbreak{}region\_\allowbreak{}detected & passed through unscaled \\
+Leakage control & Controlled leakage demo (Q1.d) & see Section 2.4 & invalid arm used for demonstration only \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.84\textwidth]{fig03.png}
+\caption{Experimental protocol. A: data preparation by fixed rules; B: evaluation protocol with the locked test set and the invalid demonstration path (red, dashed).}\label{fig:3}
+\end{figure}
+
+At least three failure modes could invalidate the reported results even though the code runs without error:
+
+\begin{itemize}
+  \item \textbf{Patient-level dependence (the most serious one here).} The split unit is the eye, but 1411 of 1751 patients contribute both eyes. Fellow eyes are strongly correlated (keratoconus is usually bilateral), so one eye can sit in a training fold and its fellow in the validation fold or the test set. All CV, bootstrap and test estimates are then optimistic. Grouping the folds by patient ID would remove this; it is listed as the first limitation (Section 6.5).
+  \item \textbf{Target-derived or expensive-tier features.} The labels come from the device's own ESI/Score indices. Keeping those scores, or any column computed from the same posterior-surface analysis, as a feature would make the task trivial, and it would also defeat the purpose, since a standard clinic device does not provide them. Device scores and the expensive tier were excluded by the column classification, but this relies on that classification being correct.
+  \item \textbf{Preprocessing or selection fitted on all rows.} Imputation medians, scaling, bin edges, PCA or feature selection fitted before splitting would leak validation information (Section 2.4). All are inside the pipeline here.
+  \item \textbf{Silent misreading of zeros.} Treating ``no cone detected'' or an impossible 0 D reading as a real measurement would feed wrong values to every model without any error message; the rules in Section 2.1 address this.
+  \item \textbf{Optimistic selection and test reuse.} Reporting the best grid-search score as performance, or looking at the test set more than once, inflates results. Nested CV (Q2.c), a frozen selection rule and a one-time test lock (Q5.e) address this.
+  \item \textbf{A metric that does not match the use.} With 64.8\% normal eyes, accuracy rewards ignoring the disease classes (the dummy reaches 64.8\%), and macro-F1 or a recall-oriented score would reward models that flag many healthy eyes. Neither reflects a screen whose main risk is false alarms, so keratoconus F0.5 is the selection metric and per-class results are reported throughout.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Regression Data Audit and Preprocessing}
+\textbf{Target.} Score.Posterior has no missing values; its distribution is right-skewed with a long tail of severe keratoconus eyes (Figure~\ref{fig:4}). 204 training eyes lie above Q3 + 3$\cdot$IQR and none below Q1 $-$ 3$\cdot$IQR; all of them are genuine advanced keratoconus (the keratoconus class starts at 0.775), so they are kept; they are the clearest cases the screen should recognise. Because of this tail, MAE is the selection metric and errors are additionally reported in a ``high-Score region'' (Score $\geq$ 0.80, the top 10\% of training eyes).
+
+\textbf{Predictors.} After the Question 1 rules, missing values in the training rows are AvgRc and Steepest.4 (882 each, the ``no cone'' eyes) and AvgK.6mm./CYL.6mm. (1 each); they are imputed inside the pipelines. The cheap tier has no pair with |Spearman r| $\geq$ 0.90, the cheap + medium tier has 266, e.g. BFS.Angle0.360.Dia4.9.Float. and LD8.5 (0.9999), ApexK and AvgK.0mm. (0.9994), AvgK and Spherical (0.9984), CYL and Regular (0.9935). These are the same corneal quantities measured in different zones or by different methods.
+
+\textbf{Partitions.} The regression uses the same training eyes, the same locked test set and the same 10 folds (passed as explicit index pairs), so no test eye is ever seen; every imputer, scaler, correlation filter and model is fitted inside the training fold.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig04.png}
+\caption{Score.Posterior on the training eyes: histogram with the high-Score threshold, boxplot (whiskers = 3 $\times$ IQR) and distribution by ESI class.}\label{fig:4}
+\end{figure}
+
+\FloatBarrier
+% =====================================================================
+\section{Methods and Experimental Design}
+
+\FloatBarrier
+\subsection{Classifiers and Representation Choices}
+Five candidates were trained on both tiers with default settings and evaluated with the official 10-fold CV (Table~\ref{tab:8}):
+
+\begin{itemize}
+  \item \textbf{Majority dummy:} (\texttt{DummyClassifier(strategy=\textquotedbl{}most\_\allowbreak{}frequent\textquotedbl{})}) always predicts ``normal''; it never raises a false alarm and never finds a disease, which makes it the natural lower bound for a screen.
+  \item \textbf{Logistic Regression:} multinomial, L2 penalty, imputed and robust-scaled features.
+  \item \textbf{Naive Bayes in two representations.} The features are continuous, can be negative and are not counts, so Multinomial, Complement and Bernoulli NB are not appropriate. GaussianNB models each feature per class with a normal curve on the continuous values. As a second, compatible representation, CategoricalNB is applied to quantile-binned features (\texttt{KBinsDiscretizer}, ordinal codes, edges learned per training fold); values outside the training range fall into the first/last bin, so a validation fold cannot produce an unseen category.
+  \item \textbf{k-NN} on imputed and robust-scaled features (Euclidean distance).
+\end{itemize}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Default settings, 10-fold CV (mean $\pm$ SD).}\label{tab:8}
+\begin{tabularx}{\textwidth}{>{\hsize=1.24\hsize}Y>{\hsize=0.75\hsize}Y>{\hsize=0.75\hsize}Y>{\hsize=1.13\hsize}Y>{\hsize=1.13\hsize}Y}
+\toprule
+\textbf{Model} & \textbf{cheap accuracy} & \textbf{cheap macro-F1} & \textbf{cheap\_\allowbreak{}medium accuracy} & \textbf{cheap\_\allowbreak{}medium macro-F1} \\
+\midrule
+Dummy (majority) & 0.648 $\pm$ 0.002 & 0.262 $\pm$ 0.001 & 0.648 $\pm$ 0.002 & 0.262 $\pm$ 0.001 \\
+Logistic regression & 0.707 $\pm$ 0.018 & 0.511 $\pm$ 0.033 & 0.736 $\pm$ 0.033 & 0.622 $\pm$ 0.040 \\
+Gaussian NB & 0.720 $\pm$ 0.024 & 0.565 $\pm$ 0.037 & 0.712 $\pm$ 0.031 & 0.557 $\pm$ 0.042 \\
+Categorical NB (5 bins) & 0.692 $\pm$ 0.015 & 0.515 $\pm$ 0.036 & 0.670 $\pm$ 0.027 & 0.598 $\pm$ 0.024 \\
+k-NN (k = 5) & 0.704 $\pm$ 0.014 & 0.582 $\pm$ 0.039 & 0.703 $\pm$ 0.018 & 0.556 $\pm$ 0.034 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Every model beats the dummy, which reaches 64.8\% accuracy with a macro-F1 of only 0.262. With default settings the cheap + medium tier helps Logistic Regression most (macro-F1 0.511 $\rightarrow$ 0.622) but not k-NN, whose distances are diluted by 130 mostly redundant dimensions. These default results are only a starting point; all models are tuned on the keratoconus F0.5 criterion in Section 5.1.
+
+\FloatBarrier
+\subsection{Regression Models}
+The regression candidates are two dummies (mean and median), OLS, Ridge, Lasso and three non-linear models (Decision Tree, Random Forest with 200 trees, HistGradientBoosting with default settings). Linear models receive median imputation and RobustScaler; tree models receive median imputation only. Because 266 predictor pairs are almost collinear, OLS gets an additional \texttt{CorrelationFilter} step that drops the later column of every pair with |Spearman r| $\geq$ 0.90, fitted on the training fold (it keeps 81 of 135 cheap + medium columns and all 5 cheap columns). Ridge and Lasso keep all columns, because handling correlated predictors is exactly what their penalties are compared on. Table~\ref{tab:9} gives the default results; Lasso with its default $\alpha$ = 1 shrinks every cheap coefficient to zero and becomes identical to the mean dummy, which motivates the tuning in Q3.d.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Regression models with default settings, 10-fold CV (MAE and R$^{2}$ as mean over folds).}\label{tab:9}
+\begin{tabularx}{\textwidth}{>{\hsize=1.34\hsize}Yll>{\hsize=0.86\hsize}Y>{\hsize=0.80\hsize}Y}
+\toprule
+\textbf{Model} & \textbf{cheap MAE} & \textbf{cheap R$^{2}$} & \textbf{cheap\_\allowbreak{}medium MAE} & \textbf{cheap\_\allowbreak{}medium R$^{2}$} \\
+\midrule
+Dummy (mean) & 0.361 & $-$0.001 & 0.361 & $-$0.001 \\
+Dummy (median) & 0.302 & $-$0.107 & 0.302 & $-$0.107 \\
+OLS + correlation filter & 0.278 & 0.313 & 0.239 & 0.470 \\
+Ridge ($\alpha$ = 1) & 0.278 & 0.313 & 0.236 & 0.446 \\
+Lasso ($\alpha$ = 1) & 0.361 & $-$0.001 & 0.332 & 0.141 \\
+Decision tree (unlimited) & 0.311 & 0.087 & 0.292 & 0.193 \\
+Random forest (unlimited) & 0.242 & 0.486 & 0.207 & 0.606 \\
+HistGradientBoosting & 0.236 & 0.510 & 0.208 & 0.598 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\subsection{Decision Trees and Ensemble Methods}
+Four tree-based classifiers are trained on both tiers with median imputation and no scaling: a single \texttt{DecisionTreeClassifier}; a \texttt{RandomForestClassifier} (300 trees while depth and max\_features are searched); \texttt{AdaBoostClassifier} (SAMME) with depth-limited trees as weak learners; and \texttt{GradientBoostingClassifier} with subsample = 0.8 (stochastic gradient boosting). Class balancing is part of every search: class\_weight $\in$ \{None, ``balanced''\} for the tree and the forest, and balanced sample weights on/off for the two boosting models, which have no class\_weight parameter. As required, the strongest non-tree model of Question 2 under the same protocol (plain 10-fold CV, keratoconus F0.5) is included as a reference: k-NN on the cheap tier (0.665) and Logistic Regression on cheap + medium (0.676). All models use the same folds, the same selection metric and the same one-standard-error rule (Section 4).
+
+\FloatBarrier
+\subsection{Robustness Study Design}
+A screen that is meant to run on the standard devices of ordinary clinics will not meet the single tomographer that produced the training data; it will meet many keratometers and topographers of different makes and calibrations. The realistic scenario is therefore \textbf{systematic device drift}: a different or miscalibrated device reads every measurement with a constant offset. For severity s, every continuous validation column is shifted by s $\times$ (its SD on the training part of the fold), with a fixed random direction (+ or $-$) per column drawn once from the global seed and shared by all models. Six severities are used, s $\in$ \{0, 0.1, 0.25, 0.5, 1, 2\}; s = 0 is the clean reference. The sin/cos angle columns and the binary indicator are not shifted, and missing values stay missing. Models are trained once per fold on clean data and evaluated on the same drifted validation eyes; macro-F1 (as required) and keratoconus F0.5 (the main measure) are reported as mean $\pm$ SD over the 10 folds.
+
+\FloatBarrier
+\subsection{Statistical Comparison with Paired Bootstrap}
+The difference in keratoconus F0.5 between the two best final candidates by CV (Gradient Boosting and Random Forest, both on cheap + medium) is estimated with a paired bootstrap on their pooled out-of-fold predictions for the 2371 training eyes. The sampling unit is the \textbf{eye}, consistent with the split. In each of \textbf{10,000 resamples} the eyes are drawn with replacement (multinomial weights), both models are scored on exactly the same resampled eyes, and the difference A $-$ B is stored. The 95\% confidence interval is the 2.5th to 97.5th percentile of these differences (percentile method).
+
+\FloatBarrier
+\subsection{Multi-Criteria Model Selection Method}
+Each final candidate is described by five criteria, each min/max normalised to 0 to 1 across the candidates (1 = best): \textbf{performance} = 10-fold mean keratoconus F0.5; \textbf{robustness} = mean keratoconus F0.5 over all drift severities s > 0; \textbf{interpretability} = model-type order (1 = linear / naive Bayes / single tree, 2 = k-NN, 3 = ensembles); \textbf{cost} = equal mix of training time and inference time (Q4.e timings); \textbf{complexity} = device level needed (1 = 4-in-1 pre-examination device only, 2 = additionally a Placido topographer). The total is a weighted sum with main weights 0.40 / 0.20 / 0.15 / 0.10 / 0.15.
+
+The weights follow the screening scenario. Performance carries the largest weight, and it is measured with the precision-oriented keratoconus F0.5, because a screen that raises false alarms on healthy eyes is worse than none. Robustness is next, because the model would be used on devices other than the one it was trained on (Section 3.4). Interpretability matters because a clinician has to be able to see why an eye was flagged. The device level is the criterion that carries the main question of the study: a model that needs only standard keratometry is usable in far more examinations than one that needs a topographer. Computational cost gets the smallest weight because every candidate trains in seconds. The sensitivity analysis multiplies each weight by 0.5 and by 1.5 in turn, renormalises the weights to sum to 1, and records whether the winner changes (10 scenarios).
+
+\FloatBarrier
+% =====================================================================
+\section{Validation Scheme, Tuning Grids, Random Seeds and Compute Environment}
+
+\FloatBarrier
+\subsection{Validation Scheme and Split Sizes}
+\begin{itemize}
+  \item \textbf{Hold-out test set:} stratified 25\% (791 eyes), opened exactly once in Q5.e.
+  \item \textbf{Tuning and validation:} stratified 10-fold CV on the 2371 training eyes (official folds, saved to \texttt{official\_\allowbreak{}cv\_\allowbreak{}folds.\allowbreak{}csv}); all grid searches, curves, interventions, robustness and bootstrap analyses use these folds.
+  \item \textbf{Nested CV (Q2.c):} to report Question 2 metrics without selection bias, the whole Q2.b search is repeated inside each official outer fold with a stratified 10-fold inner CV on the outer training part; the outer validation fold is never seen by the search.
+  \item \textbf{Regression:} the same folds as explicit index pairs.
+\end{itemize}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Partition sizes.}\label{tab:10}
+\begin{tabularx}{\textwidth}{>{\hsize=1.00\hsize}Yllll}
+\toprule
+\textbf{Partition} & \textbf{Eyes} & \textbf{normal} & \textbf{forme fruste} & \textbf{keratoconus} \\
+\midrule
+Training & 2371 & 1537 & 590 & 244 \\
+Test (locked) & 791 & 513 & 197 & 81 \\
+Validation fold (each of 10) & 237 to 238 & $\approx$154 & $\approx$59 & $\approx$24 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\subsection{Hyperparameter Tuning Grids}
+Table~\ref{tab:11} lists every grid and the setting selected with the one-standard-error rule. Among all candidates within one standard error (SE = SD/$\sqrt{10}$) of the best mean score, the simplest is chosen: smaller C, larger var\_smoothing / Gaussian before categorical / fewer bins, larger k, shallower trees, fewer boosting stages, larger $\alpha$ and smaller depth for regression. A simpler model is preferred because it is easier to explain to a clinician and less likely to rely on quirks of one device. For the boosting models one fit with 500 stages is read at 10, 25, 50, 100, 200, 300 and 500 stages.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tuning grids and selected settings (cheap | cheap\_medium).}\label{tab:11}
+\begin{tabularx}{\textwidth}{>{\hsize=0.64\hsize}Y>{\hsize=1.87\hsize}Y>{\hsize=0.72\hsize}Y>{\hsize=0.77\hsize}Y}
+\toprule
+\textbf{Model} & \textbf{Grid} & \textbf{Selected cheap} & \textbf{Selected cheap\_\allowbreak{}medium} \\
+\midrule
+Logistic regression & C: 11 values 10$^{-3}$\ldots{}10$^{2}$ (log); class\_\allowbreak{}weight: none, balanced & C = 0.0316, none & C = 0.01, none \\
+Naive Bayes & Gaussian: var\_\allowbreak{}smoothing 21 values 10$^{-11}$\ldots{}10$^{-1}$; Categorical: n\_\allowbreak{}bins \{3,5,7,10,15\} $\times$ alpha \{0.01,0.1,0.5,1,2,5\} & Gaussian, vs = 0.1 & Gaussian, vs = 0.1 \\
+k-NN & k = 1,3,\ldots{},51; weights: uniform, distance; PCA (cheap\_\allowbreak{}medium only): none, 80/90/95/99\% variance & k = 49, uniform & k = 51, distance, PCA 99\% \\
+Decision tree & criterion: gini, entropy; max\_\allowbreak{}depth \{2,3,4,5,6,8,10,12,15,None\}; min\_\allowbreak{}samples\_\allowbreak{}leaf \{1,2,5,10,20,50\}; min\_\allowbreak{}samples\_\allowbreak{}split \{2,10,20,50\}; class\_\allowbreak{}weight & gini, depth 3, leaf 50, split 2 & entropy, depth 3, leaf 1, split 2 \\
+Random forest & max\_\allowbreak{}depth \{4,6,8,12,16,None\} $\times$ max\_\allowbreak{}features \{sqrt, log2, 0.3, 0.6, 1.0\} $\times$ class\_\allowbreak{}weight; 300 trees & depth 4, sqrt & depth 4, 0.6 \\
+AdaBoost & base depth \{1,2,3\} $\times$ learning rate \{0.05,0.1,0.5,1\} $\times$ balanced $\times$ n\_\allowbreak{}estimators \{10,\ldots{},500\} & depth 3, lr 0.5, 10 stages & depth 3, lr 0.05, 10 stages \\
+Gradient boosting & learning rate \{0.01,0.05,0.1,0.3\} $\times$ balanced $\times$ n\_\allowbreak{}estimators \{10,\ldots{},500\}; subsample 0.8 & lr 0.3, 10 stages & lr 0.05, 50 stages \\
+Ridge & $\alpha$: 33 values 10$^{-3}$\ldots{}10$^{5}$ (log) & $\alpha$ = 562.3 & $\alpha$ = 1000 \\
+Lasso & $\alpha$: 25 values 10$^{-4}$\ldots{}10$^{2}$ (log) & $\alpha$ = 0.0316 & $\alpha$ = 0.0178 \\
+Decision tree (reg.) & max\_\allowbreak{}depth 1\ldots{}20 & depth 3 & depth 4 \\
+Random forest (reg.) & max\_\allowbreak{}depth \{1,\ldots{},6,8,10,12,15,20\}, 200 trees & depth 5 & depth 5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{No classifier selected class weighting or balanced sample weights. This is what the precision-oriented F0.5 rule should produce: balancing raises keratoconus recall but moves many normal eyes into the disease classes (Section 5.2).}
+
+\FloatBarrier
+\subsection{Random Seeds}
+A single global seed, \textbf{SEED = 156}, controls every random element: the train/test split, the shuffled \texttt{StratifiedKFold} (outer and inner), every model's \texttt{random\_\allowbreak{}state}, mutual information in Q1.d, the oversampling copies in Q2.d (SEED + fold), the 1000 repeated splits of Q1.b (SEED + i), the timing subsample, the drift directions in Q5.b and both bootstraps. Long computations are cached in \texttt{results/\allowbreak{}cache/\allowbreak{}}; setting \texttt{RECOMPUTE = True} recomputes them.
+
+\FloatBarrier
+\subsection{Selection Metrics}
+\textbf{Classification.} The selection metric is the \textbf{F0.5 score of the keratoconus class} (\texttt{fbeta\_\allowbreak{}score}, $\beta$ = 0.5, label 2). It follows directly from the intended use. The model raises a suspicion in a routine examination; it does not diagnose. Calling a healthy eye keratoconus is the error to avoid, because it sends a healthy person to an expensive examination and makes the tool untrustworthy, so precision of the keratoconus call matters more than its recall. F0.5 weights precision more than recall while still requiring that keratoconus eyes are actually found; a model that never calls keratoconus scores 0. Forme fruste is treated as an intermediate state: it does not enter the criterion directly, a forme fruste eye called keratoconus lowers precision but is a milder error than a normal eye called keratoconus, and the error analysis (Section 6.1) and the test-set reading (Section 7.3) separate the two. Macro-F1 and accuracy are recorded alongside, and the recall-oriented keratoconus F2 is reported in Q2.c and Q5.e so that the consequence of the precision-oriented choice stays visible.
+
+\textbf{Regression.} MAE, because it is in the unit of the target and is not dominated by the few extreme Scores; RMSE and R$^{2}$ are reported as well. In both cases the one-standard-error rule picks the simplest adequate setting.
+
+\FloatBarrier
+\subsection{Hardware and Software Environment}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Compute environment (from the notebook's reproducibility cell).}\label{tab:12}
+\begin{tabularx}{\textwidth}{l>{\hsize=1.45\hsize}Y>{\hsize=0.85\hsize}Y>{\hsize=0.69\hsize}Y}
+\toprule
+\textbf{Item} & \textbf{Value} & \textbf{Item} & \textbf{Value} \\
+\midrule
+CPU & 12th Gen Intel Core i7-1255U, 12 logical cores & Python & 3.12.3 \\
+RAM & 15.3 GB & numpy / pandas & 1.26.4 / 2.1.4 \\
+OS & Linux 7.0.0-44-generic x86\_\allowbreak{}64 (glibc 2.39) & scikit-learn & 1.4.1.post1 \\
+Seed & 156 & scipy / matplotlib / joblib & 1.11.4 / 3.6.3 / 1.3.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The longest steps were the nested CV of Q2.c (32.2 min, run in parallel on all cores), the staged boosting grids of Q4.d (31.3 min), the Q4.e permutation importances (9.7 min) and the k-NN and Logistic Regression searches on cheap + medium (271 s and 224 s).
+
+\FloatBarrier
+% =====================================================================
+\section{Results and Interpretation}
+
+\FloatBarrier
+\subsection{Classifier Comparison}
+\textbf{Tuning (Q2.b).} Table~\ref{tab:13} shows the selected settings and their plain-CV scores; Figure~\ref{fig:5} shows the validation curves. Logistic Regression selects strong regularisation (C = 0.01 to 0.03), Naive Bayes the Gaussian representation with large smoothing, and k-NN very large neighbourhoods (k $\approx$ 50); all three choices are the smooth end of their grids, and in each case the one-SE rule moved away from a slightly higher but noisier optimum (e.g. k = 9 $\rightarrow$ 49 on cheap).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q2.b selected settings, plain 10-fold CV.}\label{tab:13}
+\begin{tabularx}{\textwidth}{l>{\hsize=0.90\hsize}Y>{\hsize=1.19\hsize}Y>{\hsize=0.90\hsize}Yll}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{Selected settings} & \textbf{KC F0.5 (mean $\pm$ SD)} & \textbf{Macro-F1} & \textbf{Accuracy} \\
+\midrule
+cheap & Logistic regression & C = 0.0316 & 0.556 $\pm$ 0.100 & 0.491 & 0.701 \\
+cheap & Naive Bayes & Gaussian, vs = 0.1 & 0.641 $\pm$ 0.098 & 0.502 & 0.702 \\
+cheap & k-NN & k = 49, uniform & 0.665 $\pm$ 0.098 & 0.536 & 0.715 \\
+cheap\_\allowbreak{}medium & Logistic regression & C = 0.01 & 0.676 $\pm$ 0.090 & 0.604 & 0.736 \\
+cheap\_\allowbreak{}medium & Naive Bayes & Gaussian, vs = 0.1 & 0.612 $\pm$ 0.069 & 0.515 & 0.703 \\
+cheap\_\allowbreak{}medium & k-NN & k = 51, distance, PCA 99\% & 0.672 $\pm$ 0.091 & 0.535 & 0.711 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig05.png}
+\caption{Q2.b validation curves on cheap\_medium (keratoconus F0.5, mean $\pm$ SD; dashed line = one-SE threshold, star = selected).}\label{fig:5}
+\end{figure}
+
+\textbf{Unbiased comparison (Q2.c).} Table~\ref{tab:14} reports the nested-CV metrics pooled over the 2371 out-of-fold predictions, Table~\ref{tab:15} the per-class values and Figure~\ref{fig:6} the confusion matrices. The nested estimates are close to the plain-CV ones (e.g. keratoconus F0.5 of LR on cheap + medium 0.676 plain vs 0.648 nested), so tuning optimism is small, and the inner searches chose nearly the same settings in most outer folds (LR: C = 0.01 to 0.03; k-NN: k = 47 to 51). The best macro-F1 is Logistic Regression on cheap + medium (0.614); on the cheap tier k-NN is best (0.550).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q2.c nested CV, pooled out-of-fold metrics (training eyes).}\label{tab:14}
+\begin{tabularx}{\textwidth}{l>{\hsize=1.10\hsize}Ylll>{\hsize=1.10\hsize}Y>{\hsize=0.81\hsize}Y}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{KC F2} & \textbf{ROC-AUC (OvR macro)} & \textbf{PR-AUC (macro)} \\
+\midrule
+cheap & Dummy & 0.648 & 0.262 & 0.000 & 0.500 & 0.333 \\
+cheap & Logistic regression & 0.695 & 0.500 & 0.352 & 0.751 & 0.564 \\
+cheap & Naive Bayes & 0.703 & 0.517 & 0.409 & 0.729 & 0.578 \\
+cheap & k-NN & 0.715 & 0.550 & 0.436 & 0.794 & 0.646 \\
+cheap\_\allowbreak{}medium & Dummy & 0.648 & 0.262 & 0.000 & 0.500 & 0.333 \\
+cheap\_\allowbreak{}medium & Logistic regression & 0.734 & 0.614 & 0.544 & 0.810 & 0.650 \\
+cheap\_\allowbreak{}medium & Naive Bayes & 0.701 & 0.518 & 0.393 & 0.760 & 0.589 \\
+cheap\_\allowbreak{}medium & k-NN & 0.712 & 0.541 & 0.517 & 0.819 & 0.657 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q2.c per-class precision / recall / F1 (nested CV, pooled).}\label{tab:15}
+\begin{tabularx}{\textwidth}{l>{\hsize=0.93\hsize}Y>{\hsize=0.88\hsize}Y>{\hsize=1.12\hsize}Y>{\hsize=1.07\hsize}Y}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{Normal P / R / F1} & \textbf{Forme fruste P / R / F1} & \textbf{Keratoconus P / R / F1} \\
+\midrule
+cheap & Logistic regression & 0.73 / 0.96 / 0.83 & 0.44 / 0.17 / 0.25 & 0.66 / 0.32 / 0.43 \\
+cheap & Naive Bayes & 0.71 / 0.97 / 0.82 & 0.52 / 0.15 / 0.23 & 0.79 / 0.36 / 0.50 \\
+cheap & k-NN & 0.73 / 0.96 / 0.83 & 0.53 / 0.21 / 0.30 & 0.77 / 0.39 / 0.52 \\
+cheap\_\allowbreak{}medium & Logistic regression & 0.78 / 0.92 / 0.85 & 0.53 / 0.33 / 0.41 & 0.69 / 0.52 / 0.59 \\
+cheap\_\allowbreak{}medium & Naive Bayes & 0.73 / 0.96 / 0.83 & 0.42 / 0.18 / 0.25 & 0.73 / 0.35 / 0.48 \\
+cheap\_\allowbreak{}medium & k-NN & 0.73 / 0.97 / 0.83 & 0.46 / 0.13 / 0.20 & 0.75 / 0.48 / 0.59 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Dummy: normal 0.65 / 1.00 / 0.79; both disease classes 0 / 0 / 0. Support: normal 1537, forme fruste 590, keratoconus 244.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig06.png}
+\caption{Q2.c confusion matrices (nested CV, pooled out-of-fold): count and row percentage.}\label{fig:6}
+\end{figure}
+
+\textbf{What the standard-device models already show.} Read from the screening angle, the cheap-tier results answer part of the main question. The best cheap model, k-NN, has a keratoconus precision of 0.77 against a base rate of 10.3\%: about three of four keratoconus calls made from standard keratometry alone are correct. It calls 9 of the 1537 normal eyes keratoconus (0.6\%), finds 39\% of the keratoconus eyes outright and places another 23\% in forme fruste, so 63\% of keratoconus eyes receive a non-normal label. Adding the topographer tier mainly raises recall at similar precision (LR on cheap + medium: keratoconus precision 0.69, recall 0.52). Forme fruste is the hardest class for every model (recall 0.13 to 0.33): it lies between the other two classes and most of its eyes are predicted normal. This is an expected outcome given that borderline eyes are not the target of the screen.
+
+\textbf{Multiclass ROC-AUC and the most useful measure.} The multiclass ROC-AUC is computed \textit{one-vs-rest with macro averaging}: for each class c the predicted probability p\_c is used to rank class-c eyes against all others, and the three AUCs are averaged without prevalence weights, so the rare keratoconus class counts as much as the normal class. One-vs-rest was preferred to one-vs-one because each per-class AUC answers a clinically readable question (``does p\_KC rank keratoconus eyes above the rest?''). ROC-AUC alone is optimistic for a 10\% class: for LR on cheap + medium the keratoconus ROC-AUC is 0.887 but its PR-AUC is only 0.625, so per-class PR-AUC is reported as well (Figure~\ref{fig:7}). For this dataset accuracy is the least useful measure (the dummy reaches 0.648 while detecting no disease), and AUC measures only the ranking, not the decision that the screen actually makes. The most useful measure for this use is the \textbf{keratoconus precision at the operating threshold, read together with keratoconus recall and the share of normal eyes called keratoconus}, summarised in one number by keratoconus F0.5. Macro-F1 is the better summary only if all three classes matter equally, which is not the case for a screen that is not meant to catch borderline eyes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig07.png}
+\caption{Q2.c one-vs-rest precision/recall curves per class (dashed line = class prevalence).}\label{fig:7}
+\end{figure}
+
+\FloatBarrier
+\subsection{Effect of Class Imbalance}
+Two interventions were compared with the untouched model at the settings selected in Q2.b, on the official folds: \textbf{class weighting} (LR: \texttt{class\_\allowbreak{}weight=\textquotedbl{}balanced\textquotedbl{}}; Naive Bayes: equal class priors) and \textbf{random oversampling} of the minority classes up to the size of the largest class, applied to the training part of each fold \textit{after} preprocessing, so the copies affect neither the imputation medians nor the scaling and never touch validation eyes (k-NN has no class weights, so only oversampling is used). Table~\ref{tab:16} shows the result on cheap + medium; Figure~\ref{fig:8} shows where the eyes of each true class end up.
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Class-imbalance interventions on cheap\_medium (official folds, pooled).}\label{tab:16}
+\begin{tabularx}{\textwidth}{l>{\hsize=1.00\hsize}Ylllllll}
+\toprule
+\textbf{Model} & \textbf{Arm} & \textbf{Accuracy} & \textbf{Macro-F1} & \textbf{KC F2} & \textbf{ROC-AUC} & \textbf{Recall N} & \textbf{Recall FF} & \textbf{Recall KC} \\
+\midrule
+LR & baseline & 0.736 & 0.604 & 0.534 & 0.836 & 0.949 & 0.280 & 0.500 \\
+LR & class weighting & 0.713 & 0.655 & 0.675 & 0.832 & 0.785 & 0.536 & 0.693 \\
+LR & oversampling & 0.710 & 0.650 & 0.652 & 0.829 & 0.781 & 0.544 & 0.664 \\
+NB & baseline & 0.703 & 0.517 & 0.394 & 0.796 & 0.965 & 0.166 & 0.353 \\
+NB & equal priors & 0.715 & 0.561 & 0.422 & 0.796 & 0.940 & 0.266 & 0.381 \\
+NB & oversampling & 0.709 & 0.545 & 0.394 & 0.791 & 0.942 & 0.248 & 0.353 \\
+k-NN & baseline & 0.711 & 0.536 & 0.513 & 0.821 & 0.973 & 0.124 & 0.475 \\
+k-NN & oversampling & 0.697 & 0.616 & 0.639 & 0.803 & 0.804 & 0.431 & 0.672 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{On the cheap tier the pattern is the same: e.g. LR class weighting changes accuracy 0.701 $\rightarrow$ 0.651, macro-F1 0.493 $\rightarrow$ 0.573, keratoconus recall 0.29 $\rightarrow$ 0.60 and normal recall 0.97 $\rightarrow$ 0.74; for k-NN on cheap, oversampling lowers normal recall from 0.98 to 0.73.}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig08.png}
+\caption{Q2.d: share of each true class predicted as normal / forme fruste / keratoconus, per arm (base = no intervention, weight = class weighting, overs = oversampling).}\label{fig:8}
+\end{figure}
+
+Imbalance makes every untouched model favour ``normal'': baseline LR assigns 66\% of forme fruste and 22\% of keratoconus eyes to the normal class. Class weighting cuts the keratoconus-to-normal errors from 22\% to 9\% and raises keratoconus recall from 0.50 to 0.69 and forme fruste recall from 0.28 to 0.54, yet accuracy \textit{falls} (0.736 $\rightarrow$ 0.713), because the gain is paid for with normal eyes moved into the disease classes. ROC-AUC is almost unchanged (0.836 $\rightarrow$ 0.832): the interventions move the decision threshold, not the ranking. \textbf{Aggregate accuracy therefore conceals the important failures:} the dummy is 64.8\% accurate with zero recall on both disease classes, and the model with the highest accuracy is not the one that finds the most keratoconus eyes.
+
+\textbf{What this means for the screen.} The price of balancing is paid by healthy eyes. With class weighting, LR on cheap + medium gives a disease label to 21.5\% of normal eyes (19.8\% forme fruste, 1.8\% keratoconus) instead of 5.1\%; with oversampling, k-NN on cheap does so for 26.6\% of normal eyes instead of 2.3\%. In a routine examination that would mean that roughly one healthy patient in four or five is told something may be wrong, the opposite of what the screen is for. Balancing is the right tool when missed disease is the dominant cost; here it is not, so the Q2.b searches correctly did not choose it. Weighting and oversampling give very similar results; Naive Bayes reacts least because its errors come from the independence assumption rather than from the prior. Section 7.3 shows the same trade-off on the test set.
+
+\FloatBarrier
+\subsection{Model Complexity and Bias and Variance}
+Complexity was varied through the maximum depth of a decision-tree regressor (1 to 20) and of a random-forest regressor; Figure~\ref{fig:9} shows training and validation MAE. Depth 1 has high error on both training and validation: a \textbf{high-bias} model that can only split the eyes into two Score levels. As depth grows the training MAE of the single tree falls almost to zero ($\approx$ 0.015 at depth 20), while the validation MAE reaches its minimum around depth 4 to 5 (cheap + medium $\approx$ 0.23) and then rises to $\approx$ 0.29: the deep tree memorises individual eyes, a \textbf{high-variance} regime in which the growing gap between training and validation is the overfitting. The one-SE rule selects depth 3 (cheap) and 4 (cheap + medium). The random forest behaves differently: its training error also keeps falling, but its validation error flattens at $\approx$ 0.207 instead of rising, because averaging many de-correlated deep trees cancels much of their variance while keeping their low bias. Its selected depth is 5 in both tiers (Table~\ref{tab:17}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Selected depths (one-SE rule) and their training/validation MAE.}\label{tab:17}
+\begin{tabularx}{\textwidth}{l>{\hsize=0.76\hsize}Yll>{\hsize=1.24\hsize}Yl}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{Depth} & \textbf{Train MAE} & \textbf{Validation MAE ($\pm$ SD)} & \textbf{Gap} \\
+\midrule
+cheap & Decision tree & 3 & 0.242 & 0.253 $\pm$ 0.021 & 0.012 \\
+cheap & Random forest & 5 & 0.207 & 0.236 $\pm$ 0.017 & 0.029 \\
+cheap\_\allowbreak{}medium & Decision tree & 4 & 0.201 & 0.230 $\pm$ 0.013 & 0.029 \\
+cheap\_\allowbreak{}medium & Random forest & 5 & 0.173 & 0.209 $\pm$ 0.012 & 0.036 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig09.png}
+\caption{Q3.c complexity curves: training vs validation MAE against max\_depth (10-fold mean $\pm$ SD).}\label{fig:9}
+\end{figure}
+
+\FloatBarrier
+\subsection{Ridge and Lasso: Shrinkage and Sparsity}
+$\alpha$ was tuned on the official folds with the same one-SE rule (larger $\alpha$ = simpler). Selected: Ridge $\alpha$ = 562 (cheap) and 1000 (cheap + medium); Lasso $\alpha$ = 0.032 and 0.018. On the cheap tier regularisation hardly matters (validation MAE 0.278 at the best $\alpha$ vs 0.281 to 0.283 at the selected $\alpha$), because five weakly correlated features give OLS no room to overfit. On cheap + medium the regularised models (MAE 0.2285 / 0.2286) beat the correlation-filtered OLS (0.2387). Figure~\ref{fig:10} shows the coefficient paths and Table~\ref{tab:18} the coefficients of two groups of highly correlated predictors.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Coefficients (robust-scaled features) of two correlated groups at the selected $\alpha$, cheap\_medium.}\label{tab:18}
+\begin{tabularx}{\textwidth}{>{\hsize=0.81\hsize}Y>{\hsize=1.31\hsize}Y>{\hsize=0.88\hsize}Yll}
+\toprule
+\textbf{Group} & \textbf{Feature} & \textbf{OLS (filtered)} & \textbf{Ridge} & \textbf{Lasso} \\
+\midrule
+Corneal power & AvgK & 0.0189 & 0.0013 & 0 \\
+Corneal power & AvgK.0mm. & dropped & $-$0.0145 & 0 \\
+Corneal power & AvgK.6mm. & dropped & 0.0025 & 0 \\
+Corneal power & ApexK & dropped & $-$0.0097 & 0 \\
+Corneal power & K.Max..8mm. & $-$0.0364 & 0.0009 & 0 \\
+Corneal power & K.Max..10mm. & dropped & 0.0035 & 0 \\
+Astigmatism & CYL & 0.0231 & 0.0154 & 0 \\
+Astigmatism & CYL.0mm. & dropped & $-$0.0389 & $-$0.0178 \\
+Astigmatism & CYL.6mm. & 0.0062 & 0.0058 & 0 \\
+Astigmatism & Regular & dropped & $-$0.0050 & 0 \\
+Astigmatism & Regular.1 & dropped & 0.0083 & 0 \\
+All & Non-zero coefficients & 81 & 135 & 19 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig10.png}
+\caption{Q3.d coefficient paths for Ridge and Lasso and the number of non-zero Lasso coefficients against $\alpha$ (coloured = the two correlated groups; dashed = selected $\alpha$).}\label{fig:10}
+\end{figure}
+
+\textbf{Shrinkage vs sparsity.} Ridge shrinks all 135 coefficients smoothly towards zero but never sets one to zero. Lasso sets coefficients exactly to zero one by one as $\alpha$ grows and keeps 19 of 135 at the selected $\alpha$ (3 of 5 on the cheap tier, where it removes the two axis components). \textbf{Effect of correlated predictors.} Inside each correlated group Ridge spreads the weight over all members and gives some of them opposite signs (AvgK.0mm. $-$0.015 vs AvgK.6mm. +0.003; CYL +0.015 vs CYL.0mm. $-$0.039): with near-duplicate columns only their combination is identified, so individual signs are not interpretable. Lasso picks one representative and drops the rest; here only CYL.0mm. survives from both groups, with a negative sign that is a conditional effect given the 18 other selected aberration and irregularity features, not evidence that astigmatism lowers the Score. Which member Lasso keeps is arbitrary and can change between folds. OLS needed the correlation filter because with 266 near-collinear pairs its coefficient variance explodes. Correlation therefore affects interpretation far more than prediction: Ridge and Lasso reach the same MAE with completely different coefficient patterns, a warning against reading a flagged eye's explanation from individual coefficients when the inputs overlap this much.
+
+\FloatBarrier
+\subsection{Regression Metrics and Residual Plots}
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Q3.e pooled out-of-fold metrics at the selected settings (MAE and RMSE in Score.Posterior units).}\label{tab:19}
+\begin{tabularx}{\textwidth}{l>{\hsize=1.65\hsize}Y>{\hsize=0.72\hsize}Y>{\hsize=0.72\hsize}Y>{\hsize=0.72\hsize}Y>{\hsize=0.83\hsize}Y>{\hsize=1.38\hsize}Y}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{R$^{2}$} & \textbf{MAE high region} & \textbf{Mean residual high region} \\
+\midrule
+cheap & Dummy (mean) & 0.361 & 0.570 & 0.000 & 1.440 & +1.440 \\
+cheap & OLS + filter & 0.278 & 0.470 & 0.319 & 1.087 & +0.962 \\
+cheap & Ridge / Lasso & 0.280 / 0.283 & 0.471 / 0.474 & 0.316 / 0.309 & 1.108 / 1.117 & +1.014 / +1.024 \\
+cheap & Decision tree (d 3) & 0.253 & 0.424 & 0.446 & 0.899 & +0.677 \\
+cheap & Random forest (d 5) & 0.236 & 0.403 & 0.501 & 0.851 & +0.648 \\
+cheap & HistGradientBoosting & 0.236 & 0.396 & 0.517 & 0.807 & +0.576 \\
+cheap\_\allowbreak{}medium & OLS + filter & 0.239 & 0.413 & 0.474 & 0.849 & +0.623 \\
+cheap\_\allowbreak{}medium & Ridge / Lasso & 0.229 / 0.229 & 0.399 / 0.399 & 0.509 / 0.510 & 0.858 / 0.857 & +0.674 / +0.682 \\
+cheap\_\allowbreak{}medium & Decision tree (d 4) & 0.230 & 0.403 & 0.501 & 0.802 & +0.553 \\
+cheap\_\allowbreak{}medium & Random forest (d 5) & 0.209 & 0.361 & 0.598 & 0.699 & +0.551 \\
+cheap\_\allowbreak{}medium & HistGradientBoosting & 0.208 & 0.360 & 0.602 & 0.698 & +0.484 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{High region = Score $\geq$ 0.80 (top 10\% of training eyes). The median dummy has MAE 0.302 but R$^{2}$ $-$0.107. R$^{2}$ is unitless.}
+
+\textbf{Interpretation with units.} The best model, HistGradientBoosting on cheap + medium, has MAE 0.208 and RMSE 0.360 Score units and explains 60\% of the variance (R$^{2}$ = 0.602); with standard keratometry alone the best MAE is 0.236 (R$^{2}$ = 0.517). An MAE of 0.21 is about the distance between the median normal eye ($-$0.149) and the median forme fruste eye (0.128), so the regressor cannot separate those two groups reliably, whereas it easily separates them from typical keratoconus (median 1.30). This mirrors the classification results: the measurements are informative about clear keratoconus and weak about the borderline zone. RMSE is 1.7 times the MAE, which shows that the error is concentrated in a few eyes with very large residuals.
+
+\textbf{Severe eyes are under-estimated.} In the high-Score region every model has a large positive mean residual (+0.48 to +1.02 for the real models): severe eyes are \textbf{systematically under-predicted}, the usual shrinkage of a model trained mostly on low Scores. For the screen this is the more important finding: some eyes that are clearly keratoconus by the tomographer's posterior index look much milder in standard measurements (Section 6.2), so even a severe case can pass a standard-device screen unnoticed. The cheap + medium tier improves every model family (best MAE 0.236 $\rightarrow$ 0.208).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig11.png}
+\caption{Q3.e predicted vs actual and residual vs predicted for the best linear and the best non-linear model of each tier (out-of-fold).}\label{fig:11}
+\end{figure}
+
+The residual plots show three patterns: (i) a dense cloud of normal and forme fruste eyes close to zero with a sharp lower edge, because normal Scores have a floor near $-$0.5; (ii) a fan that widens with the predicted value (heteroscedastic errors), so one constant error level does not describe all eyes; (iii) a group of eyes with predictions near 0 but actual Scores of 2 to 3, the large positive residuals studied in Section 6.2. The linear models additionally bend away from the diagonal at high Scores, i.e. the Score is not linear in the features.
+
+\FloatBarrier
+\subsection{Single Decision Tree: Split Criterion and Complexity Control}
+The tree was tuned over criterion, max\_depth, min\_samples\_leaf, min\_samples\_split and class\_weight (960 settings per tier). Table~\ref{tab:20} compares the criteria. On cheap + medium Gini and entropy are practically equal (0.667 vs 0.671 at the same depth 3); on cheap the best Gini tree (depth 6) is better than the best entropy tree (0.651 vs 0.624), but its one-SE choice is a depth-3 tree with min\_samples\_leaf = 50. The selected trees are shallow (depth 3, 8 leaves on cheap + medium), so depth is the decisive complexity control and the leaf/split minima matter mainly on the cheap tier.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Gini vs entropy (keratoconus F0.5, 10-fold CV).}\label{tab:20}
+\begin{tabularx}{\textwidth}{lll>{\hsize=0.87\hsize}Y>{\hsize=1.13\hsize}Y}
+\toprule
+\textbf{Tier} & \textbf{Criterion} & \textbf{Best mean} & \textbf{Best settings} & \textbf{One-SE choice} \\
+\midrule
+cheap & gini & 0.651 & depth 6, leaf 5, split 2 & 0.636 (depth 3, leaf 50) \\
+cheap & entropy & 0.624 & depth 6, leaf 10, split 50 & 0.619 (depth 5, leaf 10, split 50) \\
+cheap\_\allowbreak{}medium & gini & 0.667 & depth 3, leaf 1, split 2 & 0.667 (depth 3, leaf 1) \\
+cheap\_\allowbreak{}medium & entropy & 0.671 & depth 3, leaf 1, split 2 & 0.671 (depth 3, leaf 1), selected \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig12.png}
+\caption{Q4.b selected decision tree on cheap\_medium (entropy, depth 3); node values are class shares.}\label{fig:12}
+\end{figure}
+
+\textbf{Three decision paths to keratoconus} (the three keratoconus leaves with the most keratoconus eyes). A shallow tree is also the most transparent form a screening rule can take, so the paths are read with the screen in mind:
+
+\begin{itemize}
+  \item HOAs.S3456. > 0.618 AND S35.coma.like. > 0.984 AND ACCP $\leq$ 52.015 $\rightarrow$ keratoconus (101 KC, 51 FF, 13 normal). High total higher-order aberration together with strong coma-like aberration is the typical signature of a decentred cone. With only moderate central power (ACCP $\leq$ 52 D) the leaf is impure: 39\% of its eyes are not keratoconus, mostly forme fruste. In screening terms this leaf produces mostly soft errors (forme fruste) and few false alarms on normal eyes (13 of 165).
+  \item HOAs.S3456. > 0.618 AND S35.coma.like. > 0.984 AND ACCP > 52.015 $\rightarrow$ keratoconus (37 KC, 0 other). The same aberration pattern on a steep central cornea is unambiguous advanced keratoconus: the leaf is pure, the ``obvious case'' the screen is meant for.
+  \item HOAs.S3456. > 0.618 AND S35.coma.like. $\leq$ 0.984 AND Apex > 698 $\rightarrow$ keratoconus (21 KC, 4 FF). Eyes with high aberration but without a dominant coma pattern are classified by an extreme Apex value; extreme Apex values in either direction were among the strongest keratoconus outliers in the audit.
+\end{itemize}
+All three paths start with the same root split on higher-order aberrations, i.e. the tree first separates regular from irregular corneas and only then uses power and Apex to grade the irregular ones. These aberration indices come from the topographer tier; on standard keratometry alone the tree has to rely on Apex, CYL and AvgK (Section 5.9).
+
+\FloatBarrier
+\subsection{Random Forest Analysis}
+The forest was searched over max\_depth $\times$ max\_features $\times$ class\_weight with 300 trees; the number of trees was then studied at the selected setting (depth 4; max\_features sqrt on cheap, 0.6 on cheap + medium), and the mean pairwise correlation of the trees' keratoconus probabilities on validation eyes was measured for every max\_features value (Figure~\ref{fig:13}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig13.png}
+\caption{Q4.c random forest: training vs validation keratoconus F0.5 against depth, max\_features and number of trees, and the mean correlation between trees.}\label{fig:13}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Depth:} training F0.5 rises from $\approx$ 0.77 to 0.79 (depth 4) to $\approx$ 1.0 (unlimited), while validation stays flat around 0.65 to 0.72. Deep trees memorise the training eyes, but the averaged forest does not get worse on validation; the one-SE rule keeps depth 4.
+  \item \textbf{Number of trees:} on cheap + medium validation F0.5 rises from 0.673 (10 trees) to 0.703 (100), 0.708 (300) and 0.710 (500); macro-F1 is stable from about 50 trees. Adding trees only reduces the variance of the average and cannot overfit; beyond $\approx$ 200 to 300 trees it brings nothing but cost.
+  \item \textbf{max\_features and tree correlation:} on the cheap tier the correlation falls from 0.767 (1.0 = plain bagging) to 0.668 (sqrt) and 0.517 (0.3, i.e. one random feature per split): random feature selection clearly de-correlates the trees. On cheap + medium the correlation stays at 0.73 to 0.74 for every setting, because with 266 near-duplicate pairs even a random subset almost always contains an equivalent of the strongest features. There, larger subsets (0.6 to 1.0) score best (0.703 to 0.706 vs 0.665 for sqrt), because with a sparse signal small subsets often contain no informative feature at all.
+\end{itemize}
+\textbf{Why bagging and feature randomisation reduce variance.} For B trees with individual variance $\sigma$$^{2}$ and pairwise correlation $\rho$, the variance of their average is $\rho$$\sigma$$^{2}$ + (1 $-$ $\rho$)$\sigma$$^{2}$/B. Bootstrapping lets the trees differ; adding trees removes the second term; random feature subsets lower $\rho$ and with it the first term, which more trees cannot reduce. The cheap tier shows the $\rho$ reduction directly; on cheap + medium redundancy keeps $\rho$ high, which limits the forest's gain over a single tree and explains why a boosting model can overtake it.
+
+\FloatBarrier
+\subsection{Boosting Analysis}
+AdaBoost (weak-learner depth 1 to 3) and Gradient Boosting (subsample 0.8) were evaluated at 10 to 500 stages for four learning rates, with and without balanced weights (Figure~\ref{fig:14}). Selected: AdaBoost depth 3 with 10 stages (lr 0.5 cheap, 0.05 cheap + medium); Gradient Boosting lr 0.3 / 10 stages (cheap) and lr 0.05 / 50 stages (cheap + medium, validation F0.5 0.729 $\pm$ 0.059, the best of all classifiers). As for every other family, the balanced variants were not selected.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig14.png}
+\caption{Q4.d boosting: keratoconus F0.5 against the number of estimators for each learning rate (solid = validation, dashed = training; star = selected).}\label{fig:14}
+\end{figure}
+
+The curves show the typical boosting behaviour. Training F0.5 keeps increasing with the number of stages, faster for larger learning rates, and reaches $\approx$ 1.0 for Gradient Boosting at lr 0.3 after about 100 stages. Validation F0.5 rises only in the first stages and then stays flat or slowly declines: the additional stages fit the training eyes, including borderline forme fruste/keratoconus labels, more and more closely. With lr 0.01 Gradient Boosting has F0.5 = 0 at 10 to 25 stages, because after so few small steps it still predicts almost no keratoconus; the number of stages and the learning rate trade off against each other, and their product acts as the capacity of the model.
+
+\textbf{Sequential error correction vs independent bagged learners.} In a random forest every tree is grown independently on its own bootstrap sample, and the ensemble mainly \textit{reduces variance}; more trees never hurt. Boosting builds its learners sequentially, each one focusing on what the current ensemble gets wrong, AdaBoost by increasing the weights of misclassified eyes, Gradient Boosting by fitting the negative gradient of the loss, so it mainly \textit{reduces bias}. This is why the number of stages and the learning rate must be tuned (too many stages overfit), and why boosting is more sensitive to label noise: eyes near the ESI thresholds that are repeatedly misclassified (the borderline eyes the screen does not aim at) receive ever more attention.
+
+\FloatBarrier
+\subsection{Tree Model Comparison and Feature Importance}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q4.e comparison on the official folds (pooled out-of-fold; times on all 2371 training eyes / 1000 eyes).}\label{tab:21}
+\begin{tabularx}{\textwidth}{l>{\hsize=1.21\hsize}Y>{\hsize=1.07\hsize}Yll>{\hsize=0.69\hsize}Y>{\hsize=1.04\hsize}Y}
+\toprule
+\textbf{Tier} & \textbf{Model} & \textbf{Macro-F1 (fold mean $\pm$ SD)} & \textbf{Accuracy} & \textbf{KC F0.5} & \textbf{Train time (s)} & \textbf{Inference (s / 1000)} \\
+\midrule
+cheap & Decision tree & 0.586 $\pm$ 0.062 & 0.711 & 0.634 & 0.006 & 0.002 \\
+cheap & Random forest & 0.550 $\pm$ 0.044 & 0.714 & 0.679 & 0.410 & 0.048 \\
+cheap & AdaBoost & 0.605 $\pm$ 0.057 & 0.723 & 0.676 & 0.033 & 0.003 \\
+cheap & Gradient boosting & 0.590 $\pm$ 0.048 & 0.720 & 0.643 & 0.068 & 0.003 \\
+cheap & k-NN (reference) & 0.536 $\pm$ 0.052 & 0.715 & 0.668 & 0.007 & 0.030 \\
+cheap\_\allowbreak{}medium & Decision tree & 0.621 $\pm$ 0.027 & 0.728 & 0.670 & 0.080 & 0.005 \\
+cheap\_\allowbreak{}medium & Random forest & 0.642 $\pm$ 0.028 & 0.745 & 0.703 & 1.902 & 0.077 \\
+cheap\_\allowbreak{}medium & AdaBoost & 0.641 $\pm$ 0.036 & 0.743 & 0.696 & 0.510 & 0.006 \\
+cheap\_\allowbreak{}medium & Gradient boosting & 0.666 $\pm$ 0.022 & 0.759 & 0.725 & 5.436 & 0.007 \\
+cheap\_\allowbreak{}medium & LR (reference) & 0.604 $\pm$ 0.034 & 0.736 & 0.669 & 0.213 & 0.006 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+On cheap + medium every tree ensemble beats the Logistic Regression reference in macro-F1, accuracy and keratoconus F0.5; Gradient Boosting is best (macro-F1 0.666, F0.5 0.725) but also the slowest to train (5.4 s vs 0.2 s for LR). On the cheap tier the ensembles gain little over the k-NN reference on the main criterion (Random Forest 0.679 vs k-NN 0.668; AdaBoost has the best macro-F1, 0.605): with five standard-keratometry features there is little structure left for a more flexible model to exploit. Inference is milliseconds per 1000 eyes for every model, so speed is no obstacle to a screen; only the forest and k-NN are noticeably slower at prediction time.
+
+\textbf{Built-in vs permutation importance.} Permutation importance was computed on the held-out validation fold of every official fold (10 shuffles per column), as the drop in keratoconus ROC-AUC and in keratoconus F0.5, and compared with the impurity-based importance of the model trained on all training eyes (Figure~\ref{fig:15}). On the cheap tier all methods agree (Spearman 0.87 to 1.00; Apex, CYL and AvgK on top for every model); the standard-device signal is carried by these three measurements. On cheap + medium they disagree strongly (Spearman between built-in and permutation AUC importance 0.65 for the tree but only 0.16 to 0.27 for the ensembles), although Apex and the aberration indices HOAs.S3456. and S35.coma.like. are consistently near the top.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig15.png}
+\caption{Q4.e built-in (impurity) vs permutation importance on validation folds, cheap\_medium, top 15 features per model (scaled to the largest = 1).}\label{fig:15}
+\end{figure}
+
+Cases in which feature importance is misleading here:
+
+\begin{itemize}
+  \item \textbf{Impurity bias towards high-cardinality features.} Steepest has one of the largest built-in importances in the Random Forest, AdaBoost and Gradient Boosting, but its permutation importance is close to zero. Impurity importance is accumulated on the training data and favours continuous features with many candidate thresholds, even when those splits do not generalise.
+  \item \textbf{Correlated duplicates.} HOAs.S3456. / HOAs.S3456..1 and S35.coma.like. / S35.coma.like..1 are near-duplicates. Built-in importance is split between them arbitrarily, and permuting one of them barely hurts because the model can use the other, so permutation importance under-states both. Permutation also creates unrealistic eyes when only one of two linked measurements is shuffled.
+  \item \textbf{Metric dependence.} On cheap + medium the rankings by AUC drop and by F0.5 drop agree poorly (Spearman $-$0.07 to 0.64): F0.5 at a fixed threshold reacts only when shuffling flips decisions, so a feature can be important for the ranking but not for the decision. Importance is always relative to a metric and a model, and it is never evidence of a causal or clinical role.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Cross-Validation Score Comparison}
+All 14 (model family, tier) combinations were ranked by their plain-CV keratoconus F0.5. The final set takes the best four with at most one candidate per family and then enforces the required types. Because the main question of the study is about standard devices, one more type was required by design: \textbf{at least one cheap-tier candidate}. The top four already contained a linear model (LR on cheap + medium) and ensembles, but no cheap-tier candidate, so AdaBoost on cheap + medium was replaced by the best cheap candidate from a family not yet chosen, k-NN on cheap. Without this rule the final comparison, and the test set, would say nothing about the standard-device scenario. Table~\ref{tab:22} and Figure~\ref{fig:16} show the final candidates.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q5.a final candidates: 10-fold CV, mean $\pm$ SD over folds.}\label{tab:22}
+\begin{tabularx}{\textwidth}{>{\hsize=1.86\hsize}Y>{\hsize=0.71\hsize}Y>{\hsize=0.71\hsize}Y>{\hsize=0.71\hsize}Y}
+\toprule
+\textbf{Candidate} & \textbf{KC F0.5} & \textbf{Macro-F1} & \textbf{Accuracy} \\
+\midrule
+Gradient boosting | cheap\_\allowbreak{}medium & 0.729 $\pm$ 0.059 & 0.666 $\pm$ 0.022 & 0.759 $\pm$ 0.020 \\
+Random forest | cheap\_\allowbreak{}medium & 0.708 $\pm$ 0.091 & 0.642 $\pm$ 0.028 & 0.745 $\pm$ 0.016 \\
+Logistic regression | cheap\_\allowbreak{}medium & 0.676 $\pm$ 0.090 & 0.604 $\pm$ 0.034 & 0.736 $\pm$ 0.025 \\
+k-NN | cheap & 0.665 $\pm$ 0.098 & 0.536 $\pm$ 0.052 & 0.715 $\pm$ 0.022 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.79\textwidth]{fig16.png}
+\caption{Q5.a keratoconus F0.5 per fold for the final candidates (dots = folds, bar = mean $\pm$ SD).}\label{fig:16}
+\end{figure}
+
+The ordering is the same for all three metrics, but the fold-to-fold SD of keratoconus F0.5 (0.06 to 0.10) is large compared with the differences between candidates (0.01 to 0.06), because each validation fold contains only about 24 keratoconus eyes. On the main criterion the standard-device candidate is only 0.011 behind Logistic Regression on cheap + medium and 0.064 behind the best model, well within one fold SD. It is clearly weaker in macro-F1 (0.536), but mainly because it almost never detects forme fruste, which the screen does not aim at. Gradient Boosting is the most stable candidate on clean data (smallest SD in F0.5 and macro-F1).
+
+\FloatBarrier
+% =====================================================================
+\section{Error Analysis, Robustness, Uncertainty and Limitations}
+
+\FloatBarrier
+\subsection{Classification Error Analysis}
+The finalized candidate for the error analysis is the Question 2 model with the highest keratoconus F0.5 on the nested out-of-fold predictions: \textbf{k-NN on cheap + medium} (0.674). Because the screen is meant to avoid false alarms, the errors studied are \textbf{false keratoconus calls}, separated by their seriousness: all 7 normal $\rightarrow$ keratoconus errors (the serious type: a healthy eye flagged) and the 13 most confident forme fruste $\rightarrow$ keratoconus errors (the soft type: an eye in the intermediate state flagged one step too high); 20 eyes in total, with predicted keratoconus probability 0.55 to 0.83, compared with the 20 most confidently correct normal eyes. Only training eyes and their out-of-fold predictions were used; test labels were never inspected.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Group medians of the measurements shown for the 20 studied errors.}\label{tab:23}
+\begin{tabularx}{\textwidth}{>{\hsize=1.11\hsize}Y>{\hsize=0.74\hsize}Y>{\hsize=1.32\hsize}Y>{\hsize=0.79\hsize}Y>{\hsize=1.05\hsize}Y}
+\toprule
+\textbf{Measurement} & \textbf{Studied errors} & \textbf{Confident correct normals} & \textbf{All normal eyes} & \textbf{All keratoconus eyes} \\
+\midrule
+AvgK (D) & 46.61 & 42.21 & 44.16 & 45.04 \\
+CYL (D) & 7.14 & 0.65 & 0.85 & 2.94 \\
+CYL.0mm. (D) & 7.62 & 0.69 & 0.83 & 2.92 \\
+Regular (Fourier) & 3.84 & 0.33 & 0.42 & 1.48 \\
+Asymmetry (Fourier) & 5.79 & 0.21 & 0.32 & 1.77 \\
+Asymmetry.1 (Fourier) & 6.62 & 0.30 & 0.42 & 2.20 \\
+Ks axis (\textdegree{}) & 111.5 & 81.5 & 91.0 & 98.5 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Error patterns.} The studied eyes are not borderline cases: their astigmatism and asymmetry are \textit{more extreme than those of the typical keratoconus eye} (median CYL 7.1 D vs 2.9 D; Asymmetry 5.8 vs 1.8), and most lie above the 97th percentile of normal eyes on Regular.1 and Asymmetry.1. k-means on their robust-scaled measurements gives two groups (k = 2, silhouette 0.48):
+
+\begin{itemize}
+  \item \textbf{Steep and highly irregular (7 eyes):} median AvgK 49.7 D, AvgK.0mm. 54.1 D, CYL.0mm. 22.3 D, Asymmetry 10.9, measurements that look like advanced keratoconus.
+  \item \textbf{Normal power, strong asymmetric astigmatism (13 eyes):} median AvgK 43.3 D, CYL 6.1 D, Asymmetry 4.5. A rule-based label (the measurement furthest from the normal median) gives ``high Asymmetry'' for 7 of the 20 eyes and high keratometric power for 8.
+\end{itemize}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.73\textwidth]{fig17.png}
+\caption{Q2.e studied errors (X) and most confident correct normals (circles) in the AvgK/CYL plane over all training eyes.}\label{fig:17}
+\end{figure}
+
+\textbf{Connection to the input characteristics.} The label comes from a posterior-surface index (ESI.Posterior), whereas these eyes are extreme in keratometric power and astigmatism. In feature space their neighbours are therefore keratoconus eyes, and a 51-neighbour, distance-weighted k-NN follows them. Plausible explanations, which cannot be verified from the data, are eyes with high but non-ectatic astigmatism (e.g. after surgery, trauma or contact-lens warpage), measurement artefacts, and label noise near the ESI thresholds 4/5 and 29/30. One eye, 429OD, is also the largest negative residual of the Question 3 regression (actual Score $-$0.03, predicted 2.13), which supports the view that its measurements and its label disagree rather than that the classifier is poorly tuned.
+
+\textbf{What this means for the screen.} The serious errors are few (7 of 1537 normal eyes, 0.5\%) and they are not random healthy eyes: they are eyes whose standard measurements are far outside the normal range. In a routine examination such an eye (7 D of asymmetric astigmatism, or a central power above 54 D) would draw a clinician's attention anyway, so a referral is less costly than a false alarm on an unremarkable eye would be. This does not make the errors acceptable, but it shows that the false alarms are concentrated where a cheap screen has the least information to tell ectasia from other causes of irregular astigmatism.
+
+\textbf{Proposed improvements (without test labels):}
+
+\begin{itemize}
+  \item Add features that separate regular from irregular astigmatism, such as the ratio Asymmetry/Regular and the difference between the anterior and posterior Fourier indices, so that high regular astigmatism is not mistaken for ectasia.
+  \item Use the fellow eye: an inter-eye asymmetry feature is a known early keratoconus sign, it is available from a standard examination of both eyes, and grouping by patient is needed anyway (Section 6.5).
+  \item Flag out-of-distribution eyes (e.g. CYL above the 99th percentile of keratoconus eyes) as ``needs review'' instead of giving them a keratoconus label automatically.
+  \item Tune the decision threshold on p\_KC on validation folds for an explicit maximum false-alarm rate on normal eyes, or use an ordinal / cost-sensitive model in which normal $\rightarrow$ keratoconus costs more than forme fruste $\rightarrow$ keratoconus.
+  \item Audit labels near the ESI thresholds with the continuous Score.Posterior and down-weight eyes whose two device indices disagree.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Inspection of Large Regression Residuals}
+\begin{table}[htbp]
+\centering
+\small
+\caption{The ten largest absolute validation residuals of HistGradientBoosting on cheap\_medium (residual = actual $-$ predicted).}\label{tab:24}
+\begin{tabular}{lllll}
+\toprule
+\textbf{Eye} & \textbf{ESI class} & \textbf{Actual Score} & \textbf{Predicted} & \textbf{Residual} \\
+\midrule
+1285OD & keratoconus & 2.693 & 0.204 & +2.489 \\
+294OD & keratoconus & 2.667 & 0.219 & +2.448 \\
+950OD & keratoconus & 2.430 & 0.113 & +2.317 \\
+429OD & normal & $-$0.034 & 2.131 & $-$2.165 \\
+610OS & keratoconus & 2.702 & 0.555 & +2.147 \\
+1527OD & keratoconus & 3.133 & 1.009 & +2.124 \\
+802OD & keratoconus & 3.337 & 1.216 & +2.121 \\
+1285OS & keratoconus & 1.889 & $-$0.159 & +2.048 \\
+1471OD & keratoconus & 4.507 & 2.477 & +2.030 \\
+855OS & keratoconus & 2.237 & 0.230 & +2.007 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Nine of the ten largest residuals are keratoconus eyes whose Score (1.9 to 4.5) is predicted far too low, five of them close to the normal range ($-$0.16 to 0.23). The same eyes (1285OD, 294OD, 950OD, 1527OD, 1285OS, 1471OD) are also among the largest residuals on the cheap tier, so the problem is the information in the features, not the particular model: their keratometric and topographic measurements look much less severe than the posterior-surface Score. Both eyes of patient 1285 appear, which illustrates the patient-level dependence. The eye with the highest Score in the training set (1471OD, 4.507) is under-predicted by 2.0 because tree ensembles cannot predict beyond the mean of their sparsely populated top leaves. The only large negative residual is the normal eye 429OD discussed in Section 6.1.
+
+\textbf{What the residual patterns suggest:} (i) the target is heavy-tailed and the errors are heteroscedastic, so a logarithmic or rank transformation of the target, or a robust (Huber / quantile) loss, would fit the severe range better than squared error; (ii) the systematic under-prediction in the high-Score region calls for more severe cases or a separate model for the keratoconus range; (iii) the eyes whose features and Score disagree point to information that only posterior-surface measurements contain, i.e. the expensive tier deliberately excluded here. For the screening question this is a real limit: ``obvious'' is defined by the tomographer, and a part of the cases that are obvious to the tomographer are not obvious in standard measurements.
+
+\FloatBarrier
+\subsection{Robustness Results}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q5.b robustness under systematic device drift (10-fold mean $\pm$ SD).}\label{tab:25}
+\begin{tabularx}{\textwidth}{>{\hsize=1.38\hsize}Yl>{\hsize=0.92\hsize}Y>{\hsize=0.92\hsize}Y>{\hsize=0.92\hsize}Y>{\hsize=0.92\hsize}Y>{\hsize=0.92\hsize}Y}
+\toprule
+\textbf{Candidate} & \textbf{Metric} & \textbf{s = 0} & \textbf{s = 0.25} & \textbf{s = 0.5} & \textbf{s = 1} & \textbf{s = 2} \\
+\midrule
+GB | cheap\_\allowbreak{}medium & Macro-F1 & 0.666 $\pm$ 0.022 & 0.630 $\pm$ 0.042 & 0.575 $\pm$ 0.046 & 0.444 $\pm$ 0.164 & 0.175 $\pm$ 0.143 \\
+ & KC F0.5 & 0.729 $\pm$ 0.059 & 0.696 $\pm$ 0.090 & 0.638 $\pm$ 0.156 & 0.478 $\pm$ 0.278 & 0.145 $\pm$ 0.056 \\
+RF | cheap\_\allowbreak{}medium & Macro-F1 & 0.642 $\pm$ 0.028 & 0.630 $\pm$ 0.037 & 0.603 $\pm$ 0.028 & 0.550 $\pm$ 0.033 & 0.453 $\pm$ 0.055 \\
+ & KC F0.5 & 0.708 $\pm$ 0.091 & 0.695 $\pm$ 0.080 & 0.696 $\pm$ 0.069 & 0.681 $\pm$ 0.069 & 0.580 $\pm$ 0.109 \\
+LR | cheap\_\allowbreak{}medium & Macro-F1 & 0.604 $\pm$ 0.034 & 0.608 $\pm$ 0.040 & 0.602 $\pm$ 0.047 & 0.599 $\pm$ 0.063 & 0.582 $\pm$ 0.074 \\
+ & KC F0.5 & 0.676 $\pm$ 0.090 & 0.688 $\pm$ 0.089 & 0.679 $\pm$ 0.096 & 0.668 $\pm$ 0.096 & 0.621 $\pm$ 0.127 \\
+k-NN | cheap & Macro-F1 & 0.536 $\pm$ 0.052 & 0.488 $\pm$ 0.048 & 0.447 $\pm$ 0.027 & 0.404 $\pm$ 0.035 & 0.367 $\pm$ 0.041 \\
+ & KC F0.5 & 0.665 $\pm$ 0.098 & 0.631 $\pm$ 0.102 & 0.610 $\pm$ 0.071 & 0.533 $\pm$ 0.113 & 0.450 $\pm$ 0.146 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig18.png}
+\caption{Q5.b macro-F1 and keratoconus F0.5 against drift severity (10-fold mean $\pm$ SD).}\label{fig:18}
+\end{figure}
+
+The candidates react very differently. \textbf{Gradient Boosting}, the best model on clean data, is the most fragile: its macro-F1 falls from 0.666 to 0.575 at s = 0.5 and collapses to 0.175 at s = 2, and its fold SD grows to 0.16, i.e. its behaviour becomes unpredictable. \textbf{Random Forest} degrades smoothly (0.642 $\rightarrow$ 0.453 at s = 2). \textbf{Logistic Regression} is almost unaffected (0.604 $\rightarrow$ 0.582; keratoconus F0.5 0.676 $\rightarrow$ 0.621). \textbf{k-NN on cheap} loses steadily from the first severity on (keratoconus F0.5 0.665 $\rightarrow$ 0.610 at s = 0.5 and 0.450 at s = 2).
+
+The explanation lies in how each model uses the features. Boosted trees combine many hard thresholds learned to fit the training eyes closely; a shift of all eyes in the same direction pushes them across those thresholds together. A forest averages hundreds of trees with different thresholds, so the same shift changes the average gradually. For the strongly regularised Logistic Regression (C = 0.01) a shift adds a constant $\Sigma$ w\_j$\cdot$s$\cdot$SD\_j$\cdot$sign\_j to the linear score; with small weights spread over 135 features and random shift directions these contributions largely cancel. k-NN on five features has no such averaging: every shifted eye simply moves towards a different part of the training cloud.
+
+\textbf{What this means for the screen.} The standard-device candidate is exactly the model that would be used on the largest number of different keratometers, and it is the one with no built-in protection against calibration offsets. With only five measurements, an offset in average keratometry or astigmatism is not diluted by other features. A standard-device screen would therefore need a per-device calibration check (for example, verifying that the device's readings on normal eyes match the training distribution) before its alarms can be trusted. Robustness to drift is not implied by clean-data performance and has to be weighed separately (Section 7.1).
+
+\FloatBarrier
+\subsection{Uncertainty in Model Differences}
+The paired eye-level bootstrap (10,000 resamples, Section 3.5) gives an observed keratoconus F0.5 difference of \textbf{+0.022} for Gradient Boosting minus Random Forest on cheap + medium, with a \textbf{95\% percentile interval of [$-$0.004, +0.048]}; 95.1\% of the resamples favour Gradient Boosting (Figure~\ref{fig:19}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.73\textwidth]{fig19.png}
+\caption{Q5.c paired bootstrap distribution of the keratoconus F0.5 difference (Gradient Boosting $-$ Random Forest, cheap\_medium).}\label{fig:19}
+\end{figure}
+
+\textbf{What the interval permits:} the out-of-fold predictions are compatible with Gradient Boosting being anywhere from marginally worse ($-$0.004) to about 0.05 better than Random Forest on these eyes; Gradient Boosting is probably better, but the difference is not clearly distinguishable from zero at the 95\% level, and even its upper end is small compared with the fold-to-fold variation. \textbf{What it does not permit:} (i) it treats eyes as independent, but fellow eyes are correlated, so the true uncertainty is larger and the interval too narrow; (ii) it resamples evaluation eyes only, with the trained models held fixed, so variability from retraining (other folds or seeds) is not included; (iii) the two models were chosen as the top two after looking at the CV ranking, so a winner's-curse bias favours the observed difference; (iv) it says nothing about other devices or populations, or about the clinical importance of a 0.02 difference in F0.5.
+
+\FloatBarrier
+\subsection{Limitations}
+\begin{itemize}
+  \item \textbf{Eye-level splitting} with 1411 bilateral patients makes every estimate optimistic (Section 2.5).
+  \item \textbf{Labels are device indices} (ESI.Posterior, Score.Posterior), not clinical diagnoses; the class thresholds 4/5 and 29/30 are hard cuts of a continuous index, which creates label noise exactly where the models fail (forme fruste). The result is a screening estimate without medical certainty.
+  \item \textbf{Prevalence.} Keratoconus is 10.3\% of these eyes, far more than in the population that comes to a routine examination. Precision, the quantity the screen is built around, falls when the disease is rarer (Section 7.3), so the precision values reported here hold for this case mix only.
+  \item \textbf{``Obvious'' is not measured directly.} The study did not stratify keratoconus recall by severity, so it shows that the screen's keratoconus calls are mostly correct, but not directly that the cases it finds are the obvious ones; the regression residuals (Section 6.2) show that some severe eyes are missed.
+  \item \textbf{One device, one dataset.} All data come from a single CASIA SS-1000 dataset; the ``standard-device'' tiers are columns of that tomographer's output, not readings from a separate keratometer or topographer, and the drift study is a synthetic stand-in for real device differences.
+  \item \textbf{Tier definitions} (cheap / medium / expensive) come from the author's own column classification, which also decides which columns count as target-derived.
+  \item \textbf{Small minority counts:} about 24 keratoconus eyes per validation fold and 81 in the test set give wide intervals.
+  \item \textbf{Single seed and finite grids;} timings come from one laptop and include parallel-execution effects.
+  \item \textbf{The leakage demonstration} showed the mechanism but no measurable effect on this dataset.
+\end{itemize}
+
+\FloatBarrier
+% =====================================================================
+\section{Final Model Selection Rationale and Test Set Evaluation}
+
+\FloatBarrier
+\subsection{Multi-Criteria Selection Table and Sensitivity Analysis}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q5.d multi-criteria table (raw values and normalised scores, 1 = best; main weights).}\label{tab:26}
+\begin{tabularx}{\textwidth}{>{\hsize=1.30\hsize}Y>{\hsize=0.78\hsize}Y>{\hsize=1.05\hsize}Yl>{\hsize=0.87\hsize}Yll}
+\toprule
+\textbf{Candidate} & \textbf{Perf. (KC F0.5)} & \textbf{Robust. (KC F0.5, s > 0)} & \textbf{Model type} & \textbf{Fit / predict (s)} & \textbf{Device level} & \textbf{Total} \\
+\midrule
+LR | cheap\_\allowbreak{}medium & 0.676 (0.18) & 0.667 (0.97) & 1 (1.0) & 0.21 / 0.006 (0.98) & 2 (0.0) & \textbf{0.512} \\
+RF | cheap\_\allowbreak{}medium & 0.708 (0.68) & 0.672 (1.00) & 3 (0.0) & 1.90 / 0.077 (0.33) & 2 (0.0) & 0.506 \\
+GB | cheap\_\allowbreak{}medium & 0.729 (1.00) & 0.536 (0.00) & 3 (0.0) & 5.44 / 0.007 (0.50) & 2 (0.0) & 0.450 \\
+k-NN | cheap & 0.665 (0.00) & 0.575 (0.28) & 2 (0.5) & 0.007 / 0.030 (0.84) & 1 (1.0) & 0.365 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Weights: performance 0.40, robustness 0.20, interpretability 0.15, cost 0.10, complexity (device level) 0.15. Normalised scores in parentheses.}
+
+With the main weights Logistic Regression on cheap + medium has the highest total (0.512), but Random Forest is only 0.006 behind. Logistic Regression loses on raw performance but wins on robustness, interpretability and cost; Gradient Boosting has the best performance but the worst robustness. k-NN on cheap is the only candidate that needs no topographer and gets the full device-level score, but min/max normalisation turns its 0.064 F0.5 gap into a performance score of 0, and its weak robustness adds to that.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Sensitivity analysis: each weight $\times$ 0.5 and $\times$ 1.5, others renormalised.}\label{tab:27}
+\begin{tabularx}{\textwidth}{>{\hsize=1.21\hsize}Y>{\hsize=0.93\hsize}Y>{\hsize=1.04\hsize}Y>{\hsize=0.82\hsize}Y}
+\toprule
+\textbf{Scenario} & \textbf{Winner} & \textbf{Margin to runner-up} & \textbf{Winner changes?} \\
+\midrule
+main weights & LR | cheap\_\allowbreak{}medium & 0.006 & none \\
+performance $\times$ 0.5 & LR | cheap\_\allowbreak{}medium & 0.134 & no \\
+performance $\times$ 1.5 & GB | cheap\_\allowbreak{}medium & 0.006 & \textbf{yes} \\
+robustness $\times$ 0.5 & GB | cheap\_\allowbreak{}medium & 0.038 & \textbf{yes} \\
+robustness $\times$ 1.5 & LR | cheap\_\allowbreak{}medium & 0.002 & no \\
+interpretability $\times$ 0.5 & RF | cheap\_\allowbreak{}medium & 0.061 & \textbf{yes} \\
+interpretability $\times$ 1.5 & LR | cheap\_\allowbreak{}medium & 0.075 & no \\
+cost $\times$ 0.5 & RF | cheap\_\allowbreak{}medium & 0.029 & \textbf{yes} \\
+cost $\times$ 1.5 & LR | cheap\_\allowbreak{}medium & 0.037 & no \\
+complexity $\times$ 0.5 & LR | cheap\_\allowbreak{}medium & 0.006 & no \\
+complexity $\times$ 1.5 & LR | cheap\_\allowbreak{}medium & 0.005 & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.83\textwidth]{fig20.png}
+\caption{Q5.d weighted multi-criteria score of each candidate under the main weights.}\label{fig:20}
+\end{figure}
+
+The winner changes in 4 of 10 scenarios, and in each case to one of the other two cheap + medium candidates. The choice is therefore \textbf{weight-sensitive}: Logistic Regression wins when interpretability and robustness count at least as much as in the main weights, Gradient Boosting wins when raw performance dominates, and Random Forest wins when interpretability or cost matter less. The robust conclusions are that, under these weights, a topographer-tier model is preferred (the standard-device candidate does not win in any scenario, not even with the device-level weight raised by 50\%) and that the three cheap + medium candidates are all defensible. The main weights reflect the intended use: a screening aid whose alarms must be precise, that must stay reliable across devices and that a clinician can follow.
+
+\FloatBarrier
+\subsection{Frozen Configurations and Selection Rules}
+Before the test set was opened, the four candidates, their settings and the selection rule were written to \texttt{results/\allowbreak{}q5e\_\allowbreak{}frozen\_\allowbreak{}config.\allowbreak{}json} (frozen 2026-12-07 03:42:16). The rule is: \textit{select the final candidate with the highest total score in the Q5.d multi-criteria table (min/max normalised criteria, main weights); robustness enters through its weight, not as a separate threshold.} The rule selects \textbf{Logistic Regression on cheap + medium}. The standard-device candidate is evaluated on the test set alongside it, as required by the design in Section 5.10. A marker file (\texttt{q5e\_\allowbreak{}TEST\_\allowbreak{}DONE.\allowbreak{}json}) prevents a second test evaluation, and the frozen file cannot be changed once it exists.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Frozen configurations (all trained on the 2371 training eyes).}\label{tab:28}
+\begin{tabularx}{\textwidth}{>{\hsize=0.65\hsize}Y>{\hsize=0.74\hsize}Y>{\hsize=1.62\hsize}Y}
+\toprule
+\textbf{Candidate} & \textbf{Preprocessing} & \textbf{Frozen settings} \\
+\midrule
+LR | cheap\_\allowbreak{}medium \textbf{(selected)} & median imputation + RobustScaler & C = 0.01, class\_\allowbreak{}weight = None, max\_\allowbreak{}iter = 5000 \\
+GB | cheap\_\allowbreak{}medium & median imputation & learning\_\allowbreak{}rate = 0.05, n\_\allowbreak{}estimators = 50, subsample = 0.8, no balancing \\
+RF | cheap\_\allowbreak{}medium & median imputation & 300 trees, max\_\allowbreak{}depth = 4, max\_\allowbreak{}features = 0.6, class\_\allowbreak{}weight = None \\
+k-NN | cheap & median imputation + RobustScaler & k = 49, weights = uniform, no PCA \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\subsection{Test Set Results}
+Each frozen candidate was refitted once on all training eyes and evaluated once on the 791 test eyes (513 normal, 197 forme fruste, 81 keratoconus). 95\% intervals come from an eye-level bootstrap with 10,000 resamples (percentile method).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q5.e single test-set evaluation.}\label{tab:29}
+\begin{tabularx}{\textwidth}{>{\hsize=1.27\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Y>{\hsize=0.91\hsize}Ylll}
+\toprule
+\textbf{Candidate} & \textbf{KC F0.5 [95\% CI]} & \textbf{Accuracy [95\% CI]} & \textbf{Macro-F1 [95\% CI]} & \textbf{KC F2} & \textbf{ROC-AUC} & \textbf{PR-AUC} \\
+\midrule
+\textbf{LR | cheap\_\allowbreak{}medium (selected)} & 0.717 [0.615, 0.802] & 0.733 [0.703, 0.765] & 0.604 [0.559, 0.646] & 0.557 & 0.820 & 0.665 \\
+GB | cheap\_\allowbreak{}medium & 0.712 [0.619, 0.796] & 0.745 [0.714, 0.776] & 0.641 [0.598, 0.683] & 0.658 & 0.851 & 0.722 \\
+RF | cheap\_\allowbreak{}medium & 0.693 [0.595, 0.778] & 0.740 [0.709, 0.770] & 0.624 [0.582, 0.666] & 0.635 & 0.841 & 0.706 \\
+k-NN | cheap & 0.690 [0.577, 0.781] & 0.711 [0.679, 0.742] & 0.538 [0.492, 0.581] & 0.488 & 0.799 & 0.648 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Q5.e per-class results on the test set (precision / recall).}\label{tab:30}
+\begin{tabularx}{\textwidth}{>{\hsize=1.67\hsize}Y>{\hsize=0.78\hsize}Y>{\hsize=0.78\hsize}Y>{\hsize=0.78\hsize}Y}
+\toprule
+\textbf{Candidate} & \textbf{Normal} & \textbf{Forme fruste} & \textbf{Keratoconus} \\
+\midrule
+LR | cheap\_\allowbreak{}medium (selected) & 0.766 / 0.951 & 0.495 / 0.254 & 0.793 / 0.519 \\
+GB | cheap\_\allowbreak{}medium & 0.786 / 0.930 & 0.531 / 0.305 & 0.732 / 0.642 \\
+RF | cheap\_\allowbreak{}medium & 0.778 / 0.938 & 0.524 / 0.274 & 0.714 / 0.617 \\
+k-NN | cheap & 0.733 / 0.973 & 0.415 / 0.137 & 0.800 / 0.444 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.00\textwidth]{fig21.png}
+\caption{Q5.e test-set confusion matrices of the four frozen candidates (count and row percentage).}\label{fig:21}
+\end{figure}
+
+The selected Logistic Regression reaches a test keratoconus F0.5 of \textbf{0.717} (95\% CI 0.615 to 0.802), accuracy 0.733 and macro-F1 0.604. Its test F0.5 is slightly \textit{higher} than its CV estimate (0.676), and the other candidates are within about $\pm$0.03 of their CV values (GB 0.729 $\rightarrow$ 0.712, RF 0.708 $\rightarrow$ 0.693, k-NN 0.665 $\rightarrow$ 0.690), so there is no sign of a large selection-induced optimism, keeping in mind that the test set shares patients with the training set. On keratoconus F0.5 the selected model and Gradient Boosting are practically tied, and all four intervals overlap heavily. On macro-F1, KC F2, ROC-AUC and PR-AUC the test ranking is the same as in CV (GB > RF > LR > k-NN).
+
+\textbf{Reading the test results as a screen.} Table~\ref{tab:31} counts the decisions from the confusion matrices in the terms of Section 1.1: false alarms on healthy eyes (the serious error), forme fruste eyes called keratoconus (the soft error) and keratoconus eyes that would pass without any warning. The last two columns use a broader reading in which any non-normal output counts as ``suspect, refer for tomography'', the way the screen would be used in practice. This reading is descriptive only; it was not used for any choice, and the frozen rule is unchanged.
+
+\begin{table}[htbp]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Q5.e test set read as a screen (513 normal, 197 forme fruste, 81 keratoconus eyes).}\label{tab:31}
+\begin{tabularx}{\textwidth}{>{\hsize=1.22\hsize}Y>{\hsize=0.78\hsize}Ylll>{\hsize=1.09\hsize}Y>{\hsize=0.91\hsize}Y}
+\toprule
+\textbf{Candidate} & \textbf{KC calls (correct)} & \textbf{Normal $\rightarrow$ KC} & \textbf{FF $\rightarrow$ KC} & \textbf{KC $\rightarrow$ normal} & \textbf{Normal flagged (FF or KC)} & \textbf{KC flagged (FF or KC)} \\
+\midrule
+LR | cheap\_\allowbreak{}medium (selected) & 53 (42) & 1 (0.2\%) & 10 & 12 (15\%) & 25 (4.9\%) & 69 (85\%) \\
+GB | cheap\_\allowbreak{}medium & 71 (52) & 4 (0.8\%) & 15 & 8 (10\%) & 36 (7.0\%) & 73 (90\%) \\
+RF | cheap\_\allowbreak{}medium & 70 (50) & 5 (1.0\%) & 15 & 9 (11\%) & 32 (6.2\%) & 72 (89\%) \\
+k-NN | cheap & 45 (36) & 3 (0.6\%) & 6 & 18 (22\%) & 14 (2.7\%) & 63 (78\%) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textit{Counts from the confusion matrices in the figure above. Percentages: normal columns of 513 normal eyes, keratoconus columns of 81 keratoconus eyes. In the nested CV of Q2.c (training eyes) the corresponding broad-reading values for k-NN on cheap were 3.9\% of normal and 63\% of keratoconus eyes flagged; for LR on cheap + medium 7.5\% and 80\%.}
+
+All four models meet the first requirement of the scenario: false alarms on healthy eyes are rare: between 1 and 5 of 513 normal eyes receive a keratoconus call, and most wrong keratoconus calls fall on forme fruste eyes, i.e. are soft errors. The selected Logistic Regression is the most conservative (one normal eye called keratoconus, keratoconus precision 0.79) but leaves 15\% of keratoconus eyes labelled normal. If missed keratoconus were judged costlier than false alarms, the same frozen comparison would favour Gradient Boosting (keratoconus recall 0.64, F2 0.658, 7.0\% of normal eyes flagged in the broad reading). The test results were not used to change any choice.
+
+\textbf{Answer to the main question.} The standard-device candidate, k-NN on five keratometry-type measurements, has the highest keratoconus precision on the test set (0.80; 36 of 45 keratoconus calls correct, three of them on normal eyes) and the lowest false-alarm rate in the broad reading (2.7\% of normal eyes). Its price is recall: it calls 44\% of the keratoconus eyes keratoconus and 78\% of them at least suspect, while 22\% pass as normal. Its keratoconus F0.5 (0.690) is statistically indistinguishable from that of the topographer-based models (all intervals overlap), whereas its macro-F1 is clearly lower, almost entirely because it does not recognise forme fruste, which the screen does not aim at. Within the limits of this dataset the answer to the main question is therefore \textbf{yes, as a precision-oriented first warning}: standard measurements alone can flag a substantial share of keratoconus eyes with few false alarms, and the topographer tier adds recall (8 to 20 percentage points more keratoconus eyes called keratoconus) and robustness rather than precision. As expected, the result does not approach a diagnosis.
+
+Two caveats apply directly to this answer. First, precision depends on prevalence. Counting only normal eyes as negatives and keeping the test recall and normal false-alarm rate fixed, the keratoconus precision of k-NN on cheap would fall from about 0.90 at the 10.3\% prevalence of this dataset to about 0.70 at 3\% and about 0.43 at 1\%; for the selected LR the same calculation gives about 0.97, 0.89 and 0.73. These are rough figures, because they rest on only 1 to 5 false alarms per model, but they show that the false-alarm rate on normal eyes, not the F0.5 of this case mix, decides whether a screen is usable in a routine-examination population. Second, the standard-device candidate is the least robust one to device drift (Section 6.3), which is the condition it would face most.
+
+\FloatBarrier
+% =====================================================================
+\section{LLM Usage Disclosure}
+\textbf{Tool and rules. }Claude (Anthropic, model Claude Opus 5.5) was used through the claude.ai chat interface between 29 November and 7 December 2026. The exam allows LLMs only for coding, debugging and environment setup, and not for fabricating results or writing the scientific interpretation. On top of this rule I set four of my own: the AI must refuse and warn me if I ask for something outside the rule; every significant assistance step is recorded with date and time in a disclosure log; the AI never runs code on the real data, so all code is tested on synthetic data and run by me; and every decision is mine.
+
+\textbf{Topic and data. }The topic, the dataset and the research question (whether standard clinic devices can support a pre-screening for obvious keratoconus) were chosen by me. I defined the five-category column classification (identity, cheap, medium, expensive, device scores) and where the tier lines are drawn; the AI implemented it in the two data-preparation scripts that build the cheap and cheap + medium input files. For this step the AI ran exploratory checks on the full data (column types, constant and duplicate columns, correlations used to find parallel columns and to identify what each device score is computed from). No model was trained or evaluated in these checks and none of their numbers is reported as a result. This was the only time the AI touched the real data. The AI also looked up domain information (the source paper, device classes) and prepared personal reference notes from it; these were study aids, not report text.
+
+\textbf{How decisions were made. }For every sub-question the AI first asked open-ended questions only to learn my intent and priorities, then gave multiple-choice quizzes in which every option was a genuine alternative with its consequences; I chose the options. The AI proposed hyperparameter grids and reported the implementation details it had to choose itself so that I could approve them. Before the final runs I asked for a consistency review: the AI listed the places where my earlier decisions conflicted, phrased them as questions, and I chose the fixes.
+
+\textbf{Code and debugging. }The AI wrote the notebook code (Q1 to Q5 and the reproducibility section) and the two scripts, implementing the options I chose, with a short explanatory comment on nearly every line (plotting lines excluded) that I kept as a learning aid. All preprocessing was placed inside leakage-safe pipelines fitted on training folds only. Every piece of code was tested by the AI only on synthetic data with the same column names; all runs on the real data were done by me. For reproducibility the AI added relative paths that locate the project folder by name, saved results for long computations with a switch to recompute them, a manual switch so that the test set is evaluated only once and only when I set it, exact package versions in requirements.txt, a README and an environment summary. Debugging was limited to checking my runs for errors and warnings; the errors that occurred came from kernel restarts and cell execution order and needed no code change.
+
+\textbf{What the AI was not used for. }The AI did not run any experiment on the real data, did not produce or interpret any result, and did not write the results, interpretation or discussion of this report. It produced the LaTeX and Word skeletons of the report with headings and placeholders only.
+
+\textbf{Requests that were declined. }On 30 November I asked for the report text to be placed in the notebook; the AI built the cells but did not write any interpretation. On 7 December I asked why the invalid pipeline in Q1.d scored lower than the valid one and why some F-scores in Q2.b decrease; the AI declined both as interpretation of results, reminded me of the rule and offered only a code check, which I accepted.
+
+\textbf{AI-side mistakes. }Acknowledged and corrected in the chat: an unrequested zip file, one claim of having tested code before it was run, a wrong mapping of some device-score columns, a miscounted instruction bullet, and silently dropping one step of the agreed question workflow.
+
+\textbf{Supporting files. }The dated disclosure log (ai\_disclosure\_log.pdf), the full chat transcript (CENG463\_Chat\_Transcript\_310201008.pdf; the part before 4 December is reconstructed from the system's condensed summary because it is no longer available word for word) and a two-page summary of the chat (CENG463\_Chat\_Transcript\_Summary\_310201008.pdf) are submitted with this report.
+
+\FloatBarrier
+% =====================================================================
+\section{References and Reproducibility Appendix}
+
+\FloatBarrier
+\subsection{References}
+\noindent\hangindent=2em [1] S. Yousefi et al., ``Keratoconus severity identification using unsupervised machine learning,'' \textit{PLOS ONE}, vol. 13, no. 11, p. e0205998, Nov. 2018, doi: 10.1371/journal.pone.0205998.
+
+\noindent\hangindent=2em [2] F. Pedregosa et al., ``Scikit-learn: Machine learning in Python,'' \textit{Journal of Machine Learning Research}, vol. 12, pp. 2825--2830, 2011.
+
+\noindent\hangindent=2em [3] T. Hastie, R. Tibshirani, and J. Friedman, \textit{The Elements of Statistical Learning}, 2nd ed. New York: Springer, 2009.
+
+\noindent\hangindent=2em [4] L. Breiman, ``Random forests,'' \textit{Machine Learning}, vol. 45, no. 1, pp. 5--32, 2001.
+
+\noindent\hangindent=2em [5] Y. Freund and R. E. Schapire, ``A decision-theoretic generalization of on-line learning and an application to boosting,'' \textit{Journal of Computer and System Sciences}, vol. 55, no. 1, pp. 119--139, 1997.
+
+\noindent\hangindent=2em [6] J. H. Friedman, ``Greedy function approximation: A gradient boosting machine,'' \textit{Annals of Statistics}, vol. 29, no. 5, pp. 1189--1232, 2001.
+
+\noindent\hangindent=2em [7] R. Tibshirani, ``Regression shrinkage and selection via the lasso,'' \textit{Journal of the Royal Statistical Society: Series B}, vol. 58, no. 1, pp. 267--288, 1996.
+
+\noindent\hangindent=2em [8] A. E. Hoerl and R. W. Kennard, ``Ridge regression: Biased estimation for nonorthogonal problems,'' \textit{Technometrics}, vol. 12, no. 1, pp. 55--67, 1970.
+
+\noindent\hangindent=2em [9] B. Efron and R. J. Tibshirani, \textit{An Introduction to the Bootstrap}. New York: Chapman \& Hall, 1993.
+
+\noindent\hangindent=2em [10] S. Varma and R. Simon, ``Bias in error estimation when using cross-validation for model selection,'' \textit{BMC Bioinformatics}, vol. 7, p. 91, 2006.
+
+\noindent\hangindent=2em [11] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \textit{ACM Transactions on Knowledge Discovery from Data}, vol. 6, no. 4, 2012.
+
+\noindent\hangindent=2em [12] imenbakir, ``Keratoconus early stage detection,'' Kaggle notebook using the Kaggle dataset ``Keratoconus stage detection.'' [Online]. Available: \url{https://www.kaggle.com/code/imenbakir/keratoconus-early-stage-detection/notebook}
+
+\noindent\hangindent=2em [13] Topcon Healthcare, ``TRK-2P,'' product page. [Online]. Available: \url{https://topconhealthcare.eu/en_EU/products/trk-2p}
+
+\noindent\hangindent=2em [14] ``NIDEK launches TONOREF III Auto Ref/Kerato/Tono/Pachymeter,'' \textit{News-Medical}, Dec. 2015. [Online]. Available: \url{https://www.news-medical.net/news/20151201/NIDEK-launches-TONOREF-III-Auto-Ref-Kerato-Tono-Pachymeter.aspx}
+
+\noindent\hangindent=2em [15] ``Corneal Topography,'' \textit{StatPearls}, NCBI Bookshelf. [Online]. Available: \url{https://www.ncbi.nlm.nih.gov/books/NBK585055/}
+
+\noindent\hangindent=2em [16] ``Corneal topographers and tomographers: are you ready to upgrade?,'' \textit{Review of Optometry}. [Online]. Available: \url{https://www.reviewofoptometry.com/article/corneal-topographers-and-tomographers-are-you-ready-to-upgrade}
+
+\FloatBarrier
+\subsection{Repository and File Structure}
+The submission folder (named \texttt{310201008}; the notebook locates it by this name, so all paths are relative) contains:
+
+\begin{itemize}
+  \item \texttt{ceng463\_\allowbreak{}midterm.\allowbreak{}ipynb}: all experiments (Q1 to Q5 and the reproducibility section R).
+  \item \texttt{data/\allowbreak{}dataset.\allowbreak{}csv}: raw data (3162 eyes $\times$ 448 columns).
+  \item \texttt{scripts/\allowbreak{}feature\_\allowbreak{}groups.\allowbreak{}py}, \texttt{scripts/\allowbreak{}make\_\allowbreak{}datasets.\allowbreak{}py}: column classification and creation of the two input files.
+  \item \texttt{data/\allowbreak{}processed/\allowbreak{}cheap.\allowbreak{}csv}, \texttt{data/\allowbreak{}processed/\allowbreak{}cheap\_\allowbreak{}medium.\allowbreak{}csv}: the two input sets used by the notebook.
+  \item \texttt{results/\allowbreak{}}: every table (CSV) and figure (PNG), including \texttt{official\_\allowbreak{}split.\allowbreak{}csv}, \texttt{official\_\allowbreak{}cv\_\allowbreak{}folds.\allowbreak{}csv}, \texttt{q5e\_\allowbreak{}frozen\_\allowbreak{}config.\allowbreak{}json} and \texttt{q5e\_\allowbreak{}TEST\_\allowbreak{}DONE.\allowbreak{}json}; \texttt{results/\allowbreak{}cache/\allowbreak{}} holds the saved results of long cells.
+  \item \texttt{requirements.\allowbreak{}txt}, \texttt{README.\allowbreak{}md}: exact package versions and run instructions.
+  \item \texttt{report/\allowbreak{}}: this report.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Commands to Reproduce}
+\begin{lstlisting}
+python -m pip install -r requirements.txt
+cd 310201008
+python scripts/feature_groups.py      # writes outputs/feature_groups.csv
+python scripts/make_datasets.py       # writes data/processed/*.csv
+jupyter nbconvert --to notebook --execute --inplace ceng463_midterm.ipynb
+\end{lstlisting}
+Alternatively open the notebook and run all cells from the top (Restart \& Run All). Long cells load their cached results from \texttt{results/\allowbreak{}cache/\allowbreak{}}; set \texttt{RECOMPUTE = True} in cell 0.1 (or delete the cache) to recompute everything (more than an hour on the hardware above). The test evaluation runs only once; \texttt{results/\allowbreak{}q5e\_\allowbreak{}TEST\_\allowbreak{}DONE.\allowbreak{}json} makes later runs display the saved test results instead of evaluating again.
+
+\FloatBarrier
+\subsection{Configurations}
+Table~\ref{tab:11} lists every grid and selected setting, and Table~\ref{tab:28} the four frozen final candidates. The global settings are:
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Global configuration.}\label{tab:32}
+\begin{tabularx}{\textwidth}{>{\hsize=0.46\hsize}Y>{\hsize=1.54\hsize}Y}
+\toprule
+\textbf{Setting} & \textbf{Value} \\
+\midrule
+SEED & 156 \\
+Test size & 0.25, stratified by esi\_\allowbreak{}post\_\allowbreak{}class \\
+Cross-validation & StratifiedKFold(n\_\allowbreak{}splits=10, shuffle=True, random\_\allowbreak{}state=156); nested inner CV identical on the outer training part \\
+Preprocessing & SimpleImputer(strategy=``median''); RobustScaler for LR / k-NN / Ridge / Lasso / OLS; cone\_\allowbreak{}region\_\allowbreak{}detected passthrough \\
+Inputs & cheap (5 features after rules) and cheap\_\allowbreak{}medium (135); expensive tier and device scores excluded \\
+Classification selection & keratoconus F0.5 (fbeta\_\allowbreak{}score, beta=0.5, labels=[2]), one-standard-error rule \\
+Final-candidate rule & best four by KC F0.5, one per family, required types incl. at least one cheap-tier candidate \\
+Regression selection & MAE, one-standard-error rule; OLS correlation filter |Spearman r| $\geq$ 0.90 \\
+Robustness & drift s $\in$ \{0, 0.1, 0.25, 0.5, 1, 2\} $\times$ training SD, fixed random sign per column \\
+Bootstrap & eye-level, 10,000 resamples, 95\% percentile interval \\
+Multi-criteria weights & performance 0.40, robustness 0.20, interpretability 0.15, cost 0.10, complexity 0.15 \\
+Python / scikit-learn & 3.12.3 / 1.4.1.post1 (full list in requirements.txt) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}
